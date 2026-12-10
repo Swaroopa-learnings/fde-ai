@@ -21,6 +21,7 @@ You write the code; each folder gives you a brief, a starter file with **functio
 | A02 | [Triage Classifier](A02-triage-classifier/README.md) | [02 LangChain](../topics/02-langchain/README.md) · [03 Prompting](../topics/03-prompting/README.md) | Routing thousands of support messages to the right team | ⬜ |
 | A03 | [Structured Extraction](A03-structured-extraction/README.md) | [03 Prompting](../topics/03-prompting/README.md) | Turning messy emails/forms into validated records | ⬜ |
 | A04 | [Guarded Support Chat](A04-guarded-support-chat/README.md) | [03 Prompting (Day 2)](../topics/03-prompting/README.md) · [02 LangChain](../topics/02-langchain/README.md) | Multi-turn assistant that must remember context and never break policy | ⬜ |
+| A05 | [Bulk Content Pipeline](A05-bulk-content-pipeline/README.md) | [03 Prompting (Day 3)](../topics/03-prompting/README.md) · [02 LangChain](../topics/02-langchain/README.md) | Generating text for thousands of catalogue items on a rate-limited API, safely | ⬜ |
 
 Status: ⬜ not started · 🟡 in progress · ✅ done
 

@@ -24,5 +24,14 @@
 | Legal | Clause extraction | Structured JSON + schema |
 | Cloud consulting | Migration recommendations | Contextual (the MySQL/PostgreSQL example) |
 
+## Day 3: chains and batch templates in production
+| Domain | Chain | Why a chain / batch |
+|---|---|---|
+| 🏦 Banking | `triage_prompt \| model.with_structured_output(Triage)` per complaint | One versioned object: swap models without touching code; trace every run |
+| 🏦 Banking | Nightly `batch` over thousands of transactions: "explain this charge in one line" for statements | Parallel with `max_concurrency` under the provider's rate limit |
+| 🛒 E-commerce | `PromptTemplate("Write a 2-line description of {product} for {audience}") \| model \| StrOutputParser()` over the catalogue | Same template for 50k SKUs; consistent tone |
+| 🛒 E-commerce | `summarise_reviews \| model` → `extract_pros_cons \| model` (two-step chain) | Output of step 1 is the input of step 2 |
+| ☁️ Cloud / IT training | The class "explain {service}" loop → an internal glossary or onboarding docs | One template, many inputs |
+
 ## Example scenario
 > An e-commerce customer types *"my parcel never came and I was charged twice"* → the app fills a `ChatPromptTemplate` (system: support-agent rules · placeholder: last 6 turns · human: new message) → the LLM returns JSON `{"intent": "refund", "category": "payments", "reply": "..."}` → code validates it, opens a refund ticket and shows the reply.

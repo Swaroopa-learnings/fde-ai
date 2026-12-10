@@ -1,7 +1,7 @@
 """
 Prompting Day 2 — ChatPromptTemplate, roles, MessagesPlaceholder
 
-Plain-Python copy of the class notebook (snapshot 2026-12-09, commit bea2286).
+Plain-Python copy of the class notebook (snapshot 2026-12-10, commit 9e51c59).
 Self-contained: does not depend on the original class repo.
 Markdown cells -> comments. Notebook magics (%pip, %ollama) -> commented out.
 Run cell by cell (e.g. VS Code "# %%" cells) or as a script after filling .env.
@@ -141,6 +141,13 @@ print(response.content)
 # %%
 ## Single Variable PromptTemplate example ##
 from langchain_core.prompts import ChatPromptTemplate
+from dotenv import load_dotenv
+from langchain.chat_models import init_chat_model
+load_dotenv() #load environment variables from .env file
+model = init_chat_model (
+    "openai/gpt-oss-20b",
+    model_provider="groq"
+)
 
 template = ChatPromptTemplate(
     [
@@ -149,7 +156,12 @@ template = ChatPromptTemplate(
     ]
 )
 
+
+
 prompt_value = template.invoke("Hello, there!")
+#print(prompt_value)
+      
+##### AI Response#### #
 
 response=model.invoke(prompt_value)
 
@@ -157,11 +169,3 @@ print(response.content)
 
 # Equivalent to
 # prompt_value = template.invoke({"user_input": "Hello, there!"})
-
-# Output:
-#  ChatPromptValue(
-#     messages=[
-#         SystemMessage(content='You are a helpful AI bot. Your name is Carl.'),
-#         HumanMessage(content='Hello, there!'),
-#     ]
-# )

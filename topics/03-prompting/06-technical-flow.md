@@ -59,6 +59,27 @@ HumanMessage  : "What is your name?"                             ← from ("huma
 → LLM: "I'm Bob—nice to meet you!"
 ```
 
+## Day 3: what happens inside `chain = template | model`
+```mermaid
+flowchart LR
+    I["input<br/>'hello, there' or {user_input: ...}"] --> T["template.invoke()<br/>→ ChatPromptValue"]
+    T --> M["model.invoke()<br/>→ AIMessage"]
+    M --> P["(optional) StrOutputParser<br/>→ str"]
+    subgraph RS["RunnableSequence (chain)"]
+      T
+      M
+      P
+    end
+```
+| Step | What `\|` does |
+|---|---|
+| Build | `template.__or__(model)` → `RunnableSequence(first=template, last=model)`. No LLM call yet |
+| `chain.invoke(x)` | Calls `template.invoke(x)`, passes the result to `model.invoke(...)`, returns the last step's output |
+| `chain.batch([x1, x2…])` | Runs `invoke` for each input on a thread pool (`max_concurrency` limits it); output order = input order |
+| `chain.stream(x)` | Streams tokens from the model step as they arrive |
+
+**PromptTemplate path:** `PromptTemplate.invoke({...})` → `StringPromptValue` → the chat model converts it to `[HumanMessage(text)]` → no system message.
+
 ## Failure paths & handling
 | Failure point | What happens | Handling |
 |---|---|---|
@@ -67,6 +88,8 @@ HumanMessage  : "What is your name?"                             ← from ("huma
 | Output not valid JSON | Parse error downstream | `with_structured_output`, retry with an error message |
 | Label not in the allowed set | Wrong routing | Enum in schema; fall back to "Other / human review" |
 | History too long | Context overflow / high cost | Keep last N turns, or summarise older ones |
+| `str` passed to a 2+ variable template | `TypeError: Expected mapping type` | Pass a dict |
+| Sequential loop over many inputs | Slow; one error stops everything | `batch` + `max_concurrency` + `.with_retry()` |
 | Injection in user text | Model breaks rules | Role separation, output validation, guardrails |
 
 ## Where it fits in a production stack
