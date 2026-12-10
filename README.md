@@ -20,6 +20,9 @@ fde-course-notes/
 │       ├── 04-real-world-use.md         banking / e-commerce / other
 │       ├── 05-interview-guide.md        expected Q&A
 │       └── 06-technical-flow.md         detailed technical flow + diagrams
+├── assignments/              ← hands-on, interview-style builds (you write the code)
+│   ├── datasets/             domain packs (banking, ecommerce…), same code for every domain
+│   └── ANN-name/             README.md (brief + checks) + solution.py (signatures only)
 ├── daily-log/                ← one file per class day, links to topics covered
 ├── cheatsheets/              ← cross-topic one-pagers (e.g. git, SQL, HTTP codes)
 ├── assets/diagrams/          ← images / exported diagrams
@@ -39,6 +42,9 @@ git add -A && git commit -m "Day N: REST APIs" && git push
 ## Adding a new section later
 1. Add a file to `topics/_template/` (e.g. `07-hands-on-lab.md`) and link it in `topics/_template/README.md`.
 2. New topics get it automatically. For existing topics: `./scripts/new-topic.sh --sync` copies missing section files into every topic.
+
+## Hands-on
+See [assignments/](assignments/README.md): 4 short builds (LLM gateway, triage classifier, structured extraction, guarded chat) that reuse the same code across banking, e-commerce or any domain you add.
 
 ## Topic index
 <!-- TOPIC-INDEX:START -->

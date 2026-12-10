@@ -1,0 +1,35 @@
+# 🛠️ Hands-on Assignments
+
+Short, interview-style builds that make the **tricky parts of each topic show up in real code**.
+You write the code; each folder gives you a brief, a starter file with **function signatures only**, and checks to hit.
+
+## How they work
+- **Domain-agnostic:** each assignment reads a *domain pack* from [`datasets/`](datasets/). Switch domain with one env var, with no code change:
+  ```bash
+  DOMAIN=banking   python assignments/A02-triage-classifier/solution.py
+  DOMAIN=ecommerce python assignments/A02-triage-classifier/solution.py
+  ```
+  To practise a new domain (HR, healthcare, telecom…), add one JSON file. See [datasets/README.md](datasets/README.md).
+- **Time-boxed:** 45–90 min each. If you go over, write down what blocked you; that's interview material too.
+- **Gotchas are hidden** in a collapsible block in each brief. Try first, then open it and compare.
+- **Record results** in the "My results" table of each brief. Numbers like *"few-shot went from 8/12 to 11/12"* are what you quote in interviews.
+
+## Index
+| # | Assignment | Topics practised | Real problem it mirrors | Status |
+|---|---|---|---|---|
+| A01 | [LLM Gateway](A01-llm-gateway/README.md) | [01 LLM Calling](../topics/01-llm-calling/README.md) · [02 LangChain](../topics/02-langchain/README.md) | "Our LLM provider went down and nobody knows what we spend" | ⬜ |
+| A02 | [Triage Classifier](A02-triage-classifier/README.md) | [02 LangChain](../topics/02-langchain/README.md) · [03 Prompting](../topics/03-prompting/README.md) | Routing thousands of support messages to the right team | ⬜ |
+| A03 | [Structured Extraction](A03-structured-extraction/README.md) | [03 Prompting](../topics/03-prompting/README.md) | Turning messy emails/forms into validated records | ⬜ |
+| A04 | [Guarded Support Chat](A04-guarded-support-chat/README.md) | [03 Prompting (Day 2)](../topics/03-prompting/README.md) · [02 LangChain](../topics/02-langchain/README.md) | Multi-turn assistant that must remember context and never break policy | ⬜ |
+
+Status: ⬜ not started · 🟡 in progress · ✅ done
+
+## Setup (once)
+```bash
+pip install -r assignments/requirements.txt
+cp .env.example .env          # add GROQ_API_KEY
+ollama pull qwen2.5:0.5b      # local fallback model (A01)
+```
+
+## Adding a new assignment
+Copy [`_template/`](_template/) to `assignments/ANN-short-name/`, fill in the brief, and add a row above. Combine topics whenever a real problem needs more than one.

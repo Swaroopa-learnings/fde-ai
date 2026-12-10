@@ -23,6 +23,11 @@
 5. [Interview Guide](05-interview-guide.md) — expected questions & crisp answers
 6. [Technical Flow](06-technical-flow.md) — detailed end-to-end flow
 
+## 🛠️ Hands-on
+- [A01 — LLM Gateway](../../assignments/A01-llm-gateway/README.md): `init_chat_model`, fallbacks, which model answered
+- [A02 — Triage Classifier](../../assignments/A02-triage-classifier/README.md): templates + `with_structured_output`
+- [A04 — Guarded Support Chat](../../assignments/A04-guarded-support-chat/README.md): `prompt | model` with history
+
 ## Related topics
 - [01 — LLM Calling](../01-llm-calling/README.md) — what LangChain abstracts away
 - [03 — Prompting](../03-prompting/README.md) — `ChatPromptTemplate` is a LangChain component

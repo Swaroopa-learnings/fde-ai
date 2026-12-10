@@ -1,0 +1,5 @@
+python-dotenv
+langchain
+langchain-groq
+langchain-ollama   # local fallback model in A01
+pydantic

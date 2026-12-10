@@ -23,6 +23,9 @@
 5. [Interview Guide](05-interview-guide.md) — expected questions & crisp answers
 6. [Technical Flow](06-technical-flow.md) — detailed end-to-end flow
 
+## 🛠️ Hands-on
+- [A01 — LLM Gateway](../../assignments/A01-llm-gateway/README.md): fallback, timeouts, token/cost tracking, context guard
+
 ## Related topics
 - [02 — LangChain](../02-langchain/README.md) — one interface over all these providers
 - [03 — Prompting](../03-prompting/README.md) — what to put *inside* the messages

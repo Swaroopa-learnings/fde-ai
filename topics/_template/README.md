@@ -21,5 +21,8 @@
 5. [Interview Guide](05-interview-guide.md) — expected questions & crisp answers
 6. [Technical Flow](06-technical-flow.md) — detailed end-to-end flow
 
+## 🛠️ Hands-on
+- <!-- [ANN — name](../../assignments/ANN-name/README.md): what it practises -->
+
 ## Related topics
 - <!-- [[NN-other-topic]](../NN-other-topic/README.md) -->

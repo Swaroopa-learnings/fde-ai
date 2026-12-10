@@ -23,6 +23,11 @@
 5. [Interview Guide](05-interview-guide.md) — expected questions & crisp answers
 6. [Technical Flow](06-technical-flow.md) — detailed end-to-end flow
 
+## 🛠️ Hands-on
+- [A02 — Triage Classifier](../../assignments/A02-triage-classifier/README.md): zero vs few-shot, label definitions, injection (Day 1)
+- [A03 — Structured Extraction](../../assignments/A03-structured-extraction/README.md): structured + constraint prompting, nulls over guesses (Day 1)
+- [A04 — Guarded Support Chat](../../assignments/A04-guarded-support-chat/README.md): `ChatPromptTemplate`, placeholder history, policy tests (Day 2)
+
 ## Related topics
 - [01 — LLM Calling](../01-llm-calling/README.md) — temperature / top_p used in the prompting examples
 - [02 — LangChain](../02-langchain/README.md) — `init_chat_model` + `.invoke()` used throughout
