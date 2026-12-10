@@ -6,6 +6,7 @@ One line per term, alphabetical. Link to the topic where it's explained.
 |---|---|---|
 | AIMessage | LangChain's standard model-response object (`.content`, `.text`, `.usage_metadata`) | [02](topics/02-langchain/01-concepts.md) |
 | API key | Secret that authenticates calls to a provider; keep in `.env` | [01](topics/01-llm-calling/01-concepts.md) |
+| Chain | Steps joined so each output feeds the next; built with `\|` → `RunnableSequence` | [03](topics/03-prompting/01-concepts.md) |
 | ChatPromptTemplate | LangChain template of `(role, text)` messages with `{variables}` | [03](topics/03-prompting/01-concepts.md) |
 | Closed-weight model | Weights not public; only via vendor API (Gemini, GPT) | [01](topics/01-llm-calling/01-concepts.md) |
 | Constraint-based prompting | Adding explicit rules/limits on the answer | [03](topics/03-prompting/01-concepts.md) |
@@ -25,9 +26,11 @@ One line per term, alphabetical. Link to the topic where it's explained.
 | Open-weight model | Weights public & downloadable (Gemma, Qwen, gpt-oss) | [01](topics/01-llm-calling/01-concepts.md) |
 | OpenAI-compatible API | Provider accepting OpenAI's request format; swap via `base_url` | [01](topics/01-llm-calling/01-concepts.md) |
 | Prompt injection | User input that tries to override the prompt's instructions | [03](topics/03-prompting/03-tricky-and-important.md) |
+| PromptTemplate | Plain-text template with `{variables}`; `.format()` → str, `.invoke()` → PromptValue | [03](topics/03-prompting/01-concepts.md) |
 | Role-based prompting | Assigning a persona ("You are an AWS architect") | [03](topics/03-prompting/01-concepts.md) |
 | Runnable | LangChain's universal interface: `invoke`, `batch`, `stream` | [02](topics/02-langchain/01-concepts.md) |
 | SDK | Provider library wrapping HTTP, auth, retries, parsing | [01](topics/01-llm-calling/01-concepts.md) |
+| StrOutputParser | Chain step that turns an `AIMessage` into a plain `str` | [03](topics/03-prompting/01-concepts.md) |
 | Structured prompting | Forcing an output format (JSON/table/CSV), ideally with a schema | [03](topics/03-prompting/01-concepts.md) |
 | System message | Top-level instruction defining model behaviour | [03](topics/03-prompting/01-concepts.md) |
 | Temperature | Randomness of token sampling (low = focused, high = creative) | [01](topics/01-llm-calling/01-concepts.md) |

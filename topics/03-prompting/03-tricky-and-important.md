@@ -15,6 +15,13 @@
 | Literal `{` `}` in a template (e.g. JSON examples) | Parsed as variables → `KeyError` / missing-variable error | Escape as `{{` `}}` in `ChatPromptTemplate` |
 | `model.invoke(prompt, **config)` | Extra kwargs go to the provider call. It works for Groq, but param names differ per provider | Set params in `init_chat_model(..., temperature=…)` or `model.bind(...)` |
 | **Prompt injection** | User text such as "ignore previous instructions…" can override the system prompt | Keep system and user messages separate (templates do this), validate outputs, never let the LLM alone authorise actions |
+| `prompt.format(...)` then `model.invoke(str)` | Works, but you've left LCEL: no `batch`/`stream` on the pair, and a `str` becomes one **HumanMessage** (no system role) | `chain = prompt \| model` and pass a dict; use `ChatPromptTemplate` when you need a system message |
+| `PromptTemplate.invoke("aws")` with **2+** variables | `TypeError: Expected mapping type as input` | Pass a dict. The string shortcut needs exactly one variable |
+| Typo in a variable name: `format(topc="aws")` | `KeyError: 'topic'` (missing variable) | Check `prompt.input_variables`; keep names in one place |
+| `chain.invoke(...)` returns an `AIMessage`, not text | The chain's output is the **last** step's output | `\| StrOutputParser()` at the end, or `.content` / `.text` |
+| Calling the model in a `for` loop | Sequential: 5 calls = 5× latency; one failure stops the loop | `chain.batch(inputs, config={"max_concurrency": n})`, plus retries |
+| Bad input ("subne") still gets a confident answer | The model guesses ("subnet") and never asks back | Validate inputs before the call, or tell the model to answer "unknown" for unrecognised input |
+| `\|` order matters | `model \| template` makes no sense: types must line up (prompt → model → parser) | Read a chain left → right as a data pipeline |
 
 ## ⭐ Must-know points
 - Anatomy of a strong prompt: **Role + Context + Task + Constraints + Output format + (Examples)**.
@@ -22,6 +29,9 @@
 - **System** message = rules and persona. **Human** = request. **AI** = past replies or example answers.
 - Templates make prompts **versionable, testable and reusable**. Treat prompts like code.
 - `ChatPromptTemplate.invoke()` makes **no** LLM call; it only builds messages.
+- **Day 3:** `a | b` = "run `a`, feed its output to `b`". Chain input = first step's input; chain output = last step's output.
+- `.format()` → `str` (for logging, or non-LangChain code). `.invoke()` → `PromptValue` (for chains).
+- Every Runnable has `invoke`, `batch`, `stream` and async versions, so a chain gets them for free.
 
 ## Common mistakes
 - ❌ Vague: "Tell me about our DB migration" → ✅ Context + constraint: "We have MySQL & PostgreSQL on-prem… suggest techniques in two lines."

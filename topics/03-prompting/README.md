@@ -3,17 +3,18 @@
 | Field | Value |
 |---|---|
 | Topic ID | `03-prompting` |
-| Class date(s) | Day 1: 2026-12-08 · Day 2: 2026-12-09 |
+| Class date(s) | Day 1: 2026-12-08 · Day 2: 2026-12-09 · Day 3: 2026-12-10 |
 | Module / Week | Gen AI — Prompt Engineering |
-| Code (self-contained) | [`code/`](code/): Day 1 + Day 2 as `.py` and `.ipynb` · [`requirements.txt`](code/requirements.txt) |
-| Original source | [Prompting](https://github.com/CloudTechDevOps/GEN-AI/tree/main/Prompting) @ `bea2286`. *Reference only; may become private. Everything needed is copied here.* |
-| Status | 🟢 Complete (Day 1 + Day 2) |
-| Tags | #prompting #zero-shot #few-shot #prompt-design #ChatPromptTemplate #MessagesPlaceholder |
+| Code (self-contained) | [`code/`](code/): Day 1–3 as `.py` and `.ipynb` · [`requirements.txt`](code/requirements.txt) |
+| Original source | [Prompting](https://github.com/CloudTechDevOps/GEN-AI/tree/main/Prompting) @ `9e51c59`. *Reference only; may become private. Everything needed is copied here.* |
+| Status | 🟢 Complete (Day 1–3) |
+| Tags | #prompting #zero-shot #few-shot #prompt-design #ChatPromptTemplate #MessagesPlaceholder #LCEL #chains #PromptTemplate |
 
 ## TL;DR
 > A prompt is the **instruction** you give an LLM to get the output you want.
 > **Day 1:** shot-based prompting (zero / one / few-shot) and 5 prompt-design techniques: role, context, instruction, constraint, structure.
 > **Day 2:** LangChain `ChatPromptTemplate` builds reusable multi-role prompts (system / human / ai) with `{variables}` and `placeholder` for chat history.
+> **Day 3:** chains: `template | model` pipes one step into the next (LCEL). `PromptTemplate` = plain-text template; `.format()` → str, `.invoke()` → PromptValue.
 
 ## Sections
 1. [Concepts](01-concepts.md) — what was covered, explained short & precise
@@ -27,6 +28,7 @@
 - [A02 — Triage Classifier](../../assignments/A02-triage-classifier/README.md): zero vs few-shot, label definitions, injection (Day 1)
 - [A03 — Structured Extraction](../../assignments/A03-structured-extraction/README.md): structured + constraint prompting, nulls over guesses (Day 1)
 - [A04 — Guarded Support Chat](../../assignments/A04-guarded-support-chat/README.md): `ChatPromptTemplate`, placeholder history, policy tests (Day 2)
+- [A05 — Bulk Content Pipeline](../../assignments/A05-bulk-content-pipeline/README.md): chains, `PromptTemplate` vs `ChatPromptTemplate`, loop vs `batch`, partial failures (Day 3)
 
 ## Related topics
 - [01 — LLM Calling](../01-llm-calling/README.md) — temperature / top_p used in the prompting examples

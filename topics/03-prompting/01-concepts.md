@@ -17,6 +17,11 @@
 | 10 | `ChatPromptTemplate` | 2 | LangChain template of role-tagged messages with `{variables}` |
 | 11 | Message roles | 2 | **system** = behaviour · **human** = user message · **ai** = previous model reply |
 | 12 | `MessagesPlaceholder` / `("placeholder", "{x}")` | 2 | Slot where a whole **list of messages** (chat history) is inserted |
+| 13 | Chain | 3 | A **sequence of steps** joined so the output of one is the input of the next |
+| 14 | Pipe operator `\|` (LCEL) | 3 | Joins two Runnables into a `RunnableSequence`: `template \| model` |
+| 15 | `PromptTemplate` | 3 | Reusable **plain-text** prompt with `{variables}` (no roles) |
+| 16 | `.format()` vs `.invoke()` | 3 | `.format()` → plain `str` · `.invoke()` → `PromptValue` that pipes into a model |
+| 17 | Batch over inputs | 3 | One template, many inputs (the AWS services loop); `chain.batch([...])` runs them in parallel |
 
 ## Explanations
 
@@ -48,8 +53,26 @@
 - **Single variable shortcut:** if a template has exactly one variable, `template.invoke("Hello")` works.
 - **`("placeholder", "{conversation}")`:** inserts a list of past messages (chat memory). The same as `MessagesPlaceholder("conversation", optional=True)`.
 
+### Chains and the pipe operator (Day 3)
+- **Chain:** steps connected in order. Simplest one: **prompt → model**. Later: prompt → model → parser → next prompt…
+- **`|`** works on any **Runnable** (templates, models, parsers, functions). `a | b` builds a `RunnableSequence`: `b.invoke(a.invoke(x))`.
+- **Why chains, not two calls:** one object to `invoke` / `batch` / `stream` / `ainvoke`, built-in tracing, and easy to swap a step (another model, add a parser).
+- **The chain's input = the first step's input.** `template | model` expects the template's variables: `chain.invoke({"user_input": "hello"})`, or a plain string if the template has exactly one variable.
+- **The chain's output = the last step's output.** `template | model` → `AIMessage`; add `| StrOutputParser()` to get a `str`.
+
+### PromptTemplate vs ChatPromptTemplate
+| | `PromptTemplate` | `ChatPromptTemplate` |
+|---|---|---|
+| Shape | One text string | List of `(role, text)` messages |
+| Build | `PromptTemplate.from_template("explain {topic}")` | `ChatPromptTemplate([("system", …), ("human", "{q}")])` |
+| `.invoke()` gives | `StringPromptValue` (→ one `HumanMessage` for a chat model) | `ChatPromptValue` (system + human + ai…) |
+| `.format()` gives | `str` | `str` (messages flattened to text; rarely what you want) |
+| Use when | Quick single-instruction tasks, completion-style prompts | Anything needing a system prompt, examples or history (most real apps) |
+
 ## Key terms
 - **System prompt** — top-level instruction defining behaviour and guardrails.
 - **In-context learning** — the model learns a pattern from examples *in the prompt*, with no retraining.
 - **PromptValue** — the filled template output; can become a string or a list of messages.
+- **Runnable** — LangChain's common interface: `invoke`, `batch`, `stream` (+ async `a…` versions).
+- **LCEL** — LangChain Expression Language: building chains with `|`.
 - **Prompt injection** — user input that tries to override your instructions.

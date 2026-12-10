@@ -58,9 +58,36 @@
 **A:** The history ended on an **AI** turn, so there was no new human request. The model continued the conversation and its helpful bias won. Templates should end with the human message to be answered, and the system prompt should state the policy if refusals must persist.
 </details>
 
+## Day 3: chains, pipe operator, PromptTemplate
+<details><summary><b>Q11.</b> What is a chain in LangChain, and what does <code>|</code> do?</summary>
+
+**A:** A chain is a sequence of steps where each step's output feeds the next. `|` (LCEL) joins two Runnables into a `RunnableSequence`; `(prompt | model).invoke(x)` = `model.invoke(prompt.invoke(x))`. The chain exposes the same interface as any Runnable: `invoke`, `batch`, `stream` and async.
+</details>
+
+<details><summary><b>Q12.</b> PromptTemplate vs ChatPromptTemplate?</summary>
+
+**A:** `PromptTemplate` is a single text string with variables. Sent to a chat model, it becomes one human message. `ChatPromptTemplate` is a list of role-tagged messages, so it supports a system prompt, few-shot turns and history. For chat models in production, use `ChatPromptTemplate`.
+</details>
+
+<details><summary><b>Q13.</b> <code>.format()</code> vs <code>.invoke()</code> on a template?</summary>
+
+**A:** `.format()` returns a plain string, which is good for logging or non-LangChain code. `.invoke()` returns a `PromptValue` that can become a string or messages and slots into a chain. Use `.invoke()`, or just pipe the template.
+</details>
+
+<details><summary><b>Q14.</b> You need to generate descriptions for 10,000 products. How?</summary>
+
+**A:** Build one chain (`prompt | model | parser`) and call `chain.batch(inputs, config={"max_concurrency": N})`, with N set from the provider's rate limit. Add retries with backoff (`.with_retry()`), validate outputs, and checkpoint progress so failures can resume. For non-urgent jobs, consider the provider's batch API (cheaper). Don't use a sequential `for` loop.
+</details>
+
+<details><summary><b>Q15.</b> What does <code>chain.invoke()</code> return for <code>prompt | model</code>, and how do you get a string?</summary>
+
+**A:** An `AIMessage`, because the chain returns the last step's output. Add `| StrOutputParser()` for a `str`, or `| JsonOutputParser()` / `with_structured_output` for structured data.
+</details>
+
 ## Follow-ups to expect
 - "Prompting vs fine-tuning vs RAG?" → Prompting changes the instructions. RAG adds fresh or private knowledge. Fine-tuning changes the model's behaviour and weights.
 - "Chain-of-thought?" → Asking the model to reason step by step, which helps multi-step problems.
+- "What's a Runnable?" → The common interface (`invoke`, `batch`, `stream`, async) shared by prompts, models, parsers and chains. That's why `|` composes them.
 - "How do you version prompts?" → Store templates in the repo or a prompt registry, test them with eval sets, and log the version used per request.
 
 ## Red flags to avoid saying

@@ -5,11 +5,12 @@
 **Code (self-contained, in this repo):**
 - Day 1: [`day_1_fundamentals_prompting.py`](code/day_1_fundamentals_prompting.py) · [`.ipynb`](code/day-1-fundamentals-prompting.ipynb)
 - Day 2: [`day_2_chat_prompt_templates.py`](code/day_2_chat_prompt_templates.py) · [`.ipynb`](code/day-2-chat-prompt-templates.ipynb)
+- Day 3: [`day_3_chain_operator_prompt_templates.py`](code/day_3_chain_operator_prompt_templates.py) · [`.ipynb`](code/day-3-chain-operator-prompt-templates.ipynb)
 - [`requirements.txt`](code/requirements.txt)
 
-<sub>Original: [GEN-AI › Prompting](https://github.com/CloudTechDevOps/GEN-AI/tree/main/Prompting) @ `bea2286`, reference only (may become private).</sub>
+<sub>Original: [GEN-AI › Prompting](https://github.com/CloudTechDevOps/GEN-AI/tree/main/Prompting) @ `9e51c59`, reference only (may become private).</sub>
 
-## Common setup (both days)
+## Common setup (all days)
 ```bash
 pip install -r topics/03-prompting/code/requirements.txt
 cp .env.example .env   # then fill in your keys
@@ -182,3 +183,64 @@ model.invoke(template.invoke("Hello, there!"))   # == template.invoke({"user_inp
 chain = template | model
 chain.invoke({"user_input": "Hello, there!"}).content
 ```
+
+---
+## Day 3 — Chains, the pipe operator, PromptTemplate
+Source: [`code/day_3_chain_operator_prompt_templates.py`](code/day_3_chain_operator_prompt_templates.py) · [`.ipynb`](code/day-3-chain-operator-prompt-templates.ipynb)
+
+### 1. Chain = template | model
+```python
+from langchain_core.prompts import ChatPromptTemplate
+from langchain.chat_models import init_chat_model
+from dotenv import load_dotenv
+load_dotenv()
+model = init_chat_model("openai/gpt-oss-20b", model_provider="groq")
+
+template = ChatPromptTemplate([
+    ("system", "You are a helpful AI bot. Your name is Carl."),
+    ("human", "{user_input}"),
+])
+chain = template | model              # RunnableSequence
+response = chain.invoke("hello, there")   # one variable → plain string OK
+print(response.content)               # → "Hello! 👋 I'm Carl, ..."
+```
+**Replaces the Day 2 two-step:** `prompt_value = template.invoke(...)` then `model.invoke(prompt_value)`.
+
+### 2. PromptTemplate: plain text, one variable
+```python
+from langchain_core.prompts import PromptTemplate
+prompt = PromptTemplate.from_template("explain {topic} in brief")
+final = prompt.format(topic="aws")    # 'explain aws in brief'  ← a plain str
+print(model.invoke(final).content)    # a str sent to a chat model becomes one HumanMessage
+```
+
+### 3. PromptTemplate: several variables (role + audience + task)
+```python
+prompt = PromptTemplate.from_template("""
+    You are an experienced {role}.
+    Explain {topic} for a {level} student.
+    Give one real-world example.
+""")
+final_prompt = prompt.format(role="AWS Trainer", topic="Amazon rds", level="beginner")
+print(model.invoke(final_prompt).content)
+```
+Role-based + instruction + constraint prompting (Day 1), packed into a reusable template.
+
+### 4. One template, many inputs (loop)
+```python
+prompt = PromptTemplate.from_template("Explain {service} and its real-world use case in two lines.")
+for service in ["s3", "ec2", "lambda", "vpc", "subne"]:   # "subne" typo: the model still guessed "subnet"
+    print(service, llm.invoke(prompt.format(service=service)).content)
+```
+
+### ✨ Same thing, the production way (not in class)
+```python
+from langchain_core.output_parsers import StrOutputParser
+chain = prompt | llm | StrOutputParser()            # output: str, not AIMessage
+answers = chain.batch(
+    [{"service": s} for s in ["s3", "ec2", "lambda", "vpc", "subnet"]],
+    config={"max_concurrency": 3},                  # parallel, but rate-limit friendly
+)
+```
+`batch` runs the calls in parallel (the loop runs them one by one), and the output is a list in the same order as the inputs.
+
