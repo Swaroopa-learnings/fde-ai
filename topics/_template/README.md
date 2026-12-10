@@ -5,7 +5,8 @@
 | Topic ID | `{{TOPIC_ID}}` |
 | Class date(s) | {{DATE}} |
 | Module / Week | <!-- e.g. Module 2: APIs --> |
-| Source code | <!-- link to class repo folder / commit --> |
+| Code (self-contained) | [`code/`](code/) · [`requirements.txt`](code/requirements.txt) |
+| Original source | <!-- class repo link @ commit: reference only, everything needed is copied into code/ --> |
 | Status | 🟡 In progress <!-- 🟢 Complete / 🔁 Needs revision --> |
 | Tags | <!-- e.g. #api #python #auth --> |
 

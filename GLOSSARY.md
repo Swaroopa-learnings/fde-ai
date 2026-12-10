@@ -4,3 +4,34 @@ One line per term, alphabetical. Link to the topic where it's explained.
 
 | Term | Meaning | Topic |
 |---|---|---|
+| AIMessage | LangChain's standard model-response object (`.content`, `.text`, `.usage_metadata`) | [02](topics/02-langchain/01-concepts.md) |
+| API key | Secret that authenticates calls to a provider; keep in `.env` | [01](topics/01-llm-calling/01-concepts.md) |
+| ChatPromptTemplate | LangChain template of `(role, text)` messages with `{variables}` | [03](topics/03-prompting/01-concepts.md) |
+| Closed-weight model | Weights not public; only via vendor API (Gemini, GPT) | [01](topics/01-llm-calling/01-concepts.md) |
+| Constraint-based prompting | Adding explicit rules/limits on the answer | [03](topics/03-prompting/01-concepts.md) |
+| Context window | Max tokens (input + output) a model can handle per call | [01](topics/01-llm-calling/01-concepts.md) |
+| Contextual prompting | Giving situation-specific facts in the prompt | [03](topics/03-prompting/01-concepts.md) |
+| Fallbacks | `.with_fallbacks([...])`: try the next model when one raises | [02](topics/02-langchain/01-concepts.md) |
+| Few-shot | Prompt with several input→output examples | [03](topics/03-prompting/01-concepts.md) |
+| Groq | Cloud provider serving open-weight models with very low latency; OpenAI-compatible API | [01](topics/01-llm-calling/01-concepts.md) |
+| Hugging Face | Model hub + `transformers` library to run models locally or hosted | [01](topics/01-llm-calling/01-concepts.md) |
+| init_chat_model | LangChain factory: one function to create a chat model for any provider | [02](topics/02-langchain/01-concepts.md) |
+| LangChain | Open-source framework for building LLM apps with a standard interface | [02](topics/02-langchain/01-concepts.md) |
+| LCEL | LangChain Expression Language: `prompt \| model \| parser` | [02](topics/02-langchain/01-concepts.md) |
+| max_tokens / num_predict | Cap on output tokens | [01](topics/01-llm-calling/01-concepts.md) |
+| MessagesPlaceholder | Template slot for a list of messages (chat history) | [03](topics/03-prompting/01-concepts.md) |
+| Ollama | Tool to download and run LLMs locally/offline | [01](topics/01-llm-calling/01-concepts.md) |
+| One-shot | Prompt with exactly one example | [03](topics/03-prompting/01-concepts.md) |
+| Open-weight model | Weights public & downloadable (Gemma, Qwen, gpt-oss) | [01](topics/01-llm-calling/01-concepts.md) |
+| OpenAI-compatible API | Provider accepting OpenAI's request format; swap via `base_url` | [01](topics/01-llm-calling/01-concepts.md) |
+| Prompt injection | User input that tries to override the prompt's instructions | [03](topics/03-prompting/03-tricky-and-important.md) |
+| Role-based prompting | Assigning a persona ("You are an AWS architect") | [03](topics/03-prompting/01-concepts.md) |
+| Runnable | LangChain's universal interface: `invoke`, `batch`, `stream` | [02](topics/02-langchain/01-concepts.md) |
+| SDK | Provider library wrapping HTTP, auth, retries, parsing | [01](topics/01-llm-calling/01-concepts.md) |
+| Structured prompting | Forcing an output format (JSON/table/CSV), ideally with a schema | [03](topics/03-prompting/01-concepts.md) |
+| System message | Top-level instruction defining model behaviour | [03](topics/03-prompting/01-concepts.md) |
+| Temperature | Randomness of token sampling (low = focused, high = creative) | [01](topics/01-llm-calling/01-concepts.md) |
+| Token | Sub-word unit; unit of cost and limits | [01](topics/01-llm-calling/01-concepts.md) |
+| top_k | Sample only from the K most likely next tokens | [01](topics/01-llm-calling/01-concepts.md) |
+| top_p | Sample from the smallest token set whose probability sums to P | [01](topics/01-llm-calling/01-concepts.md) |
+| Zero-shot | Prompt with no examples | [03](topics/03-prompting/01-concepts.md) |

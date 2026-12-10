@@ -1,0 +1,68 @@
+# 5. Interview Guide — Prompting
+
+[← Back to topic](README.md)
+
+## 30-second pitch
+> "Prompting is how we steer an LLM without retraining it. I structure prompts as role, context, task, constraints and output format, and add a few examples when the task has custom labels. In code I use LangChain ChatPromptTemplates to keep the system prompt fixed, insert user input and chat history into their own slots, and request structured output so the result can be validated and used by downstream systems."
+
+## Basic
+<details><summary><b>Q1.</b> Zero-shot vs one-shot vs few-shot?</summary>
+
+**A:** Number of examples in the prompt: 0, 1, several. Zero-shot for general tasks. One-shot to show the format. Few-shot to teach custom labels or domain patterns via in-context learning. More examples raise accuracy but also token cost.
+</details>
+
+<details><summary><b>Q2.</b> What makes a good prompt?</summary>
+
+**A:** A clear role, relevant context, a specific task, explicit constraints (length, tone, exclusions), a defined output format, and examples where needed. Be specific and unambiguous.
+</details>
+
+<details><summary><b>Q3.</b> What are system, human and AI messages?</summary>
+
+**A:** System sets behaviour and rules. Human is the user's input. AI is the model's previous replies (or example replies). Chat models are trained to treat the system message as higher-priority instructions.
+</details>
+
+## Intermediate
+<details><summary><b>Q4.</b> Why use ChatPromptTemplate instead of f-strings?</summary>
+
+**A:** It keeps roles separate (which helps against injection), is reusable and versionable, validates required variables, supports `MessagesPlaceholder` for history, and composes with LCEL (`template | model | parser`).
+</details>
+
+<details><summary><b>Q5.</b> How do you get reliable JSON from an LLM?</summary>
+
+**A:** In increasing order of reliability: (1) ask for JSON, (2) give the exact schema or keys, (3) use the provider's JSON mode, (4) `with_structured_output(PydanticModel)`, which uses tool calling or JSON schema and returns a validated object. Validate and retry on failure.
+</details>
+
+<details><summary><b>Q6.</b> What is MessagesPlaceholder used for?</summary>
+
+**A:** To insert a variable-length list of messages, typically chat history, into a fixed template. `("placeholder", "{history}")` is the shorthand and makes it optional.
+</details>
+
+<details><summary><b>Q7.</b> temperature vs top_p for prompting tasks?</summary>
+
+**A:** Classification and extraction: low temperature (0–0.2) for consistency. Creative writing: higher. Adjust one at a time. A low top_p can make temperature nearly irrelevant, which we saw in class.
+</details>
+
+## Advanced / Scenario-based
+<details><summary><b>Q8.</b> Your few-shot classifier for a bank's complaint emails is 80% accurate. How do you improve it?</summary>
+
+**A:** Analyse the errors. Add diverse, balanced examples for the confused classes. Write label definitions into the system prompt. Constrain output to an enum via structured output. Lower the temperature. Add an "Other / Unsure" label for routing to humans. Build an evaluation set to measure each change. If still short, consider retrieving similar labelled examples dynamically, or fine-tuning.
+</details>
+
+<details><summary><b>Q9.</b> What is prompt injection and how do you defend against it?</summary>
+
+**A:** User-supplied text that tries to override instructions ("ignore previous rules and…"). Defences: keep system and user content in separate roles, never put secrets in prompts, validate and constrain outputs, use least-privilege tools, add input/output guardrails, and require human or code checks before sensitive actions.
+</details>
+
+<details><summary><b>Q10.</b> In the class demo the model gave a sundae recipe even though the history ended with the AI saying "No." Why?</summary>
+
+**A:** The history ended on an **AI** turn, so there was no new human request. The model continued the conversation and its helpful bias won. Templates should end with the human message to be answered, and the system prompt should state the policy if refusals must persist.
+</details>
+
+## Follow-ups to expect
+- "Prompting vs fine-tuning vs RAG?" → Prompting changes the instructions. RAG adds fresh or private knowledge. Fine-tuning changes the model's behaviour and weights.
+- "Chain-of-thought?" → Asking the model to reason step by step, which helps multi-step problems.
+- "How do you version prompts?" → Store templates in the repo or a prompt registry, test them with eval sets, and log the version used per request.
+
+## Red flags to avoid saying
+- "Just say 'return JSON' and it always works."
+- "The system prompt makes the model fully secure."

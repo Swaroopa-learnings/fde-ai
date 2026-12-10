@@ -1,0 +1,6 @@
+python-dotenv
+langchain
+langchain-groq
+langchain-openai
+langchain-google-genai
+groq

@@ -1,0 +1,9 @@
+python-dotenv
+requests
+openai
+groq
+google-genai
+ollama          # also install the Ollama app: https://ollama.com/download
+transformers    # local Hugging Face models (needs torch + accelerate)
+torch
+accelerate

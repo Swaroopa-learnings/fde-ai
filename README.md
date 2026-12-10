@@ -7,13 +7,15 @@ Quick-reference notes for my Forward Deployed Engineer (FDE) course — one fold
 fde-course-notes/
 ├── README.md                 ← you are here (index of all topics)
 ├── GLOSSARY.md               ← every term, A–Z, one line each
+├── SOURCES.md                ← where each copied file came from (originals are reference only)
+├── .env.example              ← API key names; copy to .env (never committed)
 ├── topics/
 │   ├── _template/            ← copied for every new topic (edit this to add sections)
 │   └── NN-topic-name/
 │       ├── README.md                    TL;DR + metadata + links
 │       ├── 01-concepts.md               topics covered, short & precise
 │       ├── 02-code.md                   class code walkthrough
-│       ├── code/                        actual code files from class repo
+│       ├── code/                        class code copied in (.py + .ipynb + requirements.txt)
 │       ├── 03-tricky-and-important.md   gotchas & must-knows
 │       ├── 04-real-world-use.md         banking / e-commerce / other
 │       ├── 05-interview-guide.md        expected Q&A
@@ -23,6 +25,9 @@ fde-course-notes/
 ├── assets/diagrams/          ← images / exported diagrams
 └── scripts/new-topic.sh      ← scaffolds a new topic + daily log + index entry
 ```
+
+## Self-contained by design
+Everything needed to read **and run** the notes lives in this repo. Class code is **copied** into each topic's `code/` folder, both as the original notebook and as plain `.py`. Links to the original class repo are kept for reference only and may stop working. See [SOURCES.md](SOURCES.md).
 
 ## Daily workflow
 ```bash
@@ -39,4 +44,7 @@ git add -A && git commit -m "Day N: REST APIs" && git push
 | # | Topic | Date | Status |
 |---|---|---|---|
 <!-- TOPIC-INDEX:START -->
+| 01 | [LLM Calling](topics/01-llm-calling/README.md) | 2026-12-02 → 12-04 | 🟢 |
+| 02 | [LangChain](topics/02-langchain/README.md) | 2026-12-04 | 🟢 |
+| 03 | [Prompting](topics/03-prompting/README.md) | 2026-12-08 → 12-09 | 🟢 |
 <!-- TOPIC-INDEX:END -->

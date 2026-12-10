@@ -4,8 +4,9 @@
 - [{{TOPIC_TITLE}}](../topics/{{TOPIC_ID}}/README.md)
 <!-- topics-end -->
 
-## Class repo
-- Commit / folder: 
+## Class code
+- Local copy: [`topics/{{TOPIC_ID}}/code/`](../topics/{{TOPIC_ID}}/code/)
+- Original commit(s), reference only: 
 
 ## My key takeaways (3 lines max)
 1. 

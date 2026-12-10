@@ -1,0 +1,28 @@
+# Prompting
+
+| Field | Value |
+|---|---|
+| Topic ID | `03-prompting` |
+| Class date(s) | Day 1: 2026-12-08 · Day 2: 2026-12-09 |
+| Module / Week | Gen AI — Prompt Engineering |
+| Code (self-contained) | [`code/`](code/): Day 1 + Day 2 as `.py` and `.ipynb` · [`requirements.txt`](code/requirements.txt) |
+| Original source | [Prompting](https://github.com/CloudTechDevOps/GEN-AI/tree/main/Prompting) @ `bea2286`. *Reference only; may become private. Everything needed is copied here.* |
+| Status | 🟢 Complete (Day 1 + Day 2) |
+| Tags | #prompting #zero-shot #few-shot #prompt-design #ChatPromptTemplate #MessagesPlaceholder |
+
+## TL;DR
+> A prompt is the **instruction** you give an LLM to get the output you want.
+> **Day 1:** shot-based prompting (zero / one / few-shot) and 5 prompt-design techniques: role, context, instruction, constraint, structure.
+> **Day 2:** LangChain `ChatPromptTemplate` builds reusable multi-role prompts (system / human / ai) with `{variables}` and `placeholder` for chat history.
+
+## Sections
+1. [Concepts](01-concepts.md) — what was covered, explained short & precise
+2. [Code](02-code.md) — class code walkthrough ([`code/`](code/))
+3. [Tricky & Important](03-tricky-and-important.md) — gotchas, edge cases, must-knows
+4. [Real-World Use](04-real-world-use.md) — banking, e-commerce, other domains
+5. [Interview Guide](05-interview-guide.md) — expected questions & crisp answers
+6. [Technical Flow](06-technical-flow.md) — detailed end-to-end flow
+
+## Related topics
+- [01 — LLM Calling](../01-llm-calling/README.md) — temperature / top_p used in the prompting examples
+- [02 — LangChain](../02-langchain/README.md) — `init_chat_model` + `.invoke()` used throughout

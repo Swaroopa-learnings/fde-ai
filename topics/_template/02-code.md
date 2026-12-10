@@ -2,7 +2,9 @@
 
 [← Back to topic](README.md)
 
-**Source:** <!-- class repo URL @ commit SHA --> · **Local copy:** [`code/`](code/)
+**Code (self-contained, in this repo):** [`code/`](code/) · [`code/requirements.txt`](code/requirements.txt)
+
+<sub>Original: <!-- class repo URL @ commit SHA -->, reference only.</sub>
 
 ## Files
 | File | Purpose |
