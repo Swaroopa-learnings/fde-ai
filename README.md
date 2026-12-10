@@ -41,10 +41,12 @@ git add -A && git commit -m "Day N: REST APIs" && git push
 2. New topics get it automatically. For existing topics: `./scripts/new-topic.sh --sync` copies missing section files into every topic.
 
 ## Topic index
+<!-- TOPIC-INDEX:START -->
+
 | # | Topic | Date | Status |
 |---|---|---|---|
-<!-- TOPIC-INDEX:START -->
 | 01 | [LLM Calling](topics/01-llm-calling/README.md) | 2026-12-02 → 12-04 | 🟢 |
 | 02 | [LangChain](topics/02-langchain/README.md) | 2026-12-04 | 🟢 |
 | 03 | [Prompting](topics/03-prompting/README.md) | 2026-12-08 → 12-09 | 🟢 |
+
 <!-- TOPIC-INDEX:END -->

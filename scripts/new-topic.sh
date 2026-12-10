@@ -48,10 +48,16 @@ else
 fi
 
 # Index row in root README
-ROW="| $NUM | [$ETITLE](topics/$ID/README.md) | $DATE | 🟡 |"
-sed -i '' "/<!-- TOPIC-INDEX:END -->/i\\
-$ROW
-" "$ROOT/README.md"
+# insert after the last table row inside the TOPIC-INDEX block (keeps the table contiguous)
+ROW="| $NUM | [$TITLE](topics/$ID/README.md) | $DATE | 🟡 |" \
+awk '
+  BEGIN { row = ENVIRON["ROW"] }
+  { lines[NR] = $0 }
+  /<!-- TOPIC-INDEX:START -->/ { inblk = 1 }
+  inblk && /^\|/ { last = NR }
+  /<!-- TOPIC-INDEX:END -->/ { inblk = 0 }
+  END { for (i = 1; i <= NR; i++) { print lines[i]; if (i == last) print row } }
+' "$ROOT/README.md" > "$ROOT/README.md.tmp" && mv "$ROOT/README.md.tmp" "$ROOT/README.md"
 
 echo "Created topics/$ID"
 echo "Daily log: daily-log/$DATE.md"
