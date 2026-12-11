@@ -84,6 +84,11 @@
 **A:** An `AIMessage`, because the chain returns the last step's output. Add `| StrOutputParser()` for a `str`, or `| JsonOutputParser()` / `with_structured_output` for structured data.
 </details>
 
+<details><summary><b>Q16.</b> You used <code>with_structured_output</code> with a Pydantic model, but the call failed with a schema error. How is that possible?</summary>
+
+**A:** The model doesn't execute the schema. LangChain converts it into a JSON tool definition in the prompt, and the model generates its answer token by token, so it can still produce missing or extra fields. Validation only happens afterwards (the provider or Pydantic rejects it). Only strict/constrained decoding enforces the schema during generation. So: temperature 0, clear docstring and field descriptions, retries, per-item error handling, and track the invalid-output rate. (Details: [deep dive](03-tricky-and-important.md#-deep-dive-why-structured-output-can-still-break).)
+</details>
+
 ## Follow-ups to expect
 - "Prompting vs fine-tuning vs RAG?" → Prompting changes the instructions. RAG adds fresh or private knowledge. Fine-tuning changes the model's behaviour and weights.
 - "Chain-of-thought?" → Asking the model to reason step by step, which helps multi-step problems.

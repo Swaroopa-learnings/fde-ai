@@ -23,6 +23,48 @@
 | Bad input ("subne") still gets a confident answer | The model guesses ("subnet") and never asks back | Validate inputs before the call, or tell the model to answer "unknown" for unrecognised input |
 | `\|` order matters | `model \| template` makes no sense: types must line up (prompt → model → parser) | Read a chain left → right as a data pipeline |
 
+## 🔍 Deep dive: why structured output can still break
+*Found in A02: `with_structured_output(Triage)` crashed with Groq `400 tool_use_failed`. The model sent `label` + a made-up `docs` field, and no `reason`.*
+
+**The model never runs your Pydantic class. It only reads a text version of it.** LangChain converts the class into a tool definition and sends it with the prompt:
+
+```json
+{
+  "name": "Triage",
+  "description": "<the class docstring>",
+  "parameters": {
+    "properties": {
+      "label":  { "enum": ["cards", "loans", "fraud", "accounts", "unsure"], "type": "string" },
+      "reason": { "type": "string", "description": "<Field(description=...)>" }
+    },
+    "required": ["label", "reason"]
+  }
+}
+```
+See it yourself: `from langchain_core.utils.function_calling import convert_to_openai_tool; convert_to_openai_tool(Triage)`.
+
+```
+Pydantic class → JSON text in the prompt → model generates token by token (can slip) → validator checks → object or error
+```
+- The schema is a **strong request, not a guarantee**. The model *tries* to match it; nothing stops a wrong token.
+- Validation happens **after** generation. Here Groq checked it server-side and returned 400; otherwise Pydantic raises in your code.
+- **Strict / constrained decoding** (offered by some providers and models) blocks schema-breaking tokens *during* generation, so the output always matches. Without it, assume it can fail.
+
+**What makes it break more often:** high temperature · weak tool-calling model · a vague or "TODO" docstring · few-shot `ai` turns that answer in plain text while the real answer must be a tool call.
+
+**Fixes:** temperature 0 · a real docstring + `Field(description=...)` on every field · few-shot examples in the same format as the real output · `.with_retry(stop_after_attempt=2)` · `try/except` per item so one bad answer doesn't kill a batch · count and log invalid outputs as a metric.
+
+### Docstrings: when they become part of the prompt
+- A **docstring** is the string on the first line inside a function or class (`"""..."""`). Python stores it in `__doc__`.
+- **Normally it's documentation for humans** (editors show it on hover); it doesn't affect how code runs.
+- **Exception:** a Pydantic class (or a `@tool` function) given to the LLM. LangChain sends its docstring as the tool **description**, and each `Field(description=...)` as a parameter description. Write them as **instructions to the model**.
+```python
+class Triage(BaseModel):
+    """Routing decision for one customer message."""
+    label: Label = Field(description="exactly one of the allowed labels")
+    reason: str = Field(description="one short sentence explaining the label")
+```
+
 ## ⭐ Must-know points
 - Anatomy of a strong prompt: **Role + Context + Task + Constraints + Output format + (Examples)**.
 - Few-shot examples should be **diverse, balanced across labels**, and in the **exact format** you want back.
