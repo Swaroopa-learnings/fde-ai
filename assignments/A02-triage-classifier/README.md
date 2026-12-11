@@ -50,7 +50,7 @@ The most common GenAI interview case study. It tests **few-shot prompting, struc
 ## My results
 | Run | Domain | Shots | Temp | Score | Failures (notes) |
 |---|---|---|---|---|---|
-| 1 | banking | zero | 0 | /12 | |
+| 1 | banking | zero | 0 | 10/12 | |
 | 2 | banking | few | 0 | 10/12 | |
 | 3 | banking | few | 1 | 11/12 | |
 | 4 | ecommerce | few | 0 | 12/12 | |
