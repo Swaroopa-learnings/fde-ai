@@ -51,7 +51,14 @@ The most common GenAI interview case study. It tests **few-shot prompting, struc
 | Run | Domain | Shots | Temp | Score | Failures (notes) |
 |---|---|---|---|---|---|
 | 1 | banking | zero | 0 | /12 | |
-| 2 | banking | few | 0 | 10/12 | |
+| 2 | banking | few | 0 | 10/12 | 1. My card is blocked and I also want to close my savings account.
+  got unsure (Message contains two distinct requests (blocked card + savings account closure) spanning two different labels, so a single label can't capture the real need.)
+  expected one of ['cards', 'accounts']
+  note: multi-intent
+  2. Increase my credit card limit please, also my EMI got debited twice!
+  got unsure (Message contains two distinct issues (credit card limit increase and duplicate EMI debit) that span different categories, so a single label can't be assigned.)
+  expected one of ['cards', 'loans']
+  note: multi-intent |
 | 3 | banking | few | 1 | /12 | |
 | 4 | ecommerce | few | 0 | /12 | |
 
