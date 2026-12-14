@@ -50,10 +50,40 @@ The most common GenAI interview case study. It tests **few-shot prompting, struc
 ## My results
 | Run | Domain | Shots | Temp | Score | Failures (notes) |
 |---|---|---|---|---|---|
-| 1 | banking | zero | 0 | 10/12 | |
+| 1 | banking | zero | 0 | 10/12 (83%) | 1 error: invalid tool call on the fraud case · 1 fail: multi-intent → `unsure` (see run 1 notes) |
 | 2 | banking | few | 0 | 10/12 | |
 | 3 | banking | few | 1 | 11/12 | |
 | 4 | ecommerce | few | 0 | 12/12 | |
+| 5 | banking | few | 0 | 11/12 (92%) | 1 fail: multi-intent → `unsure` (see runs 5–6 notes) |
+| 6 | banking | few | 0 | 10/12 (83%) | Same as run 5 + 1 error: invalid tool call on the SMS phishing case. Prompt: added "meaningless" to `unsure` |
+| 7 | banking | few | 0 | **12/12 (100%)** | None. Prompt: added a multi-intent rule (see run 7 notes) |
+
+### Run 1 notes (banking, zero-shot, temp 0)
+- **ERROR**: *"There is a ₹49,999 transaction on my credit card that I never made."*
+  `BadRequestError 400`: Groq rejected the `Triage` tool call: *"parameters for tool Triage did not match schema"*. The model returned malformed structured output even at temp 0, so the case counted as a failure. See [why structured output can still break](../../topics/03-prompting/03-tricky-and-important.md#-deep-dive-why-structured-output-can-still-break).
+- **FAIL** (multi-intent): *"My card is blocked and I also want to close my savings account."*
+  Got `unsure`: *"two distinct requests (card block and account closure) … a single label can't capture the real need."* Expected `cards` or `accounts`.
+  The model's reasoning was sensible, but the prompt never said what to do with two intents. Fix in the prompt (e.g. "if there are several requests, pick the most urgent one"), or allow a list of labels.
+
+### Runs 5–6 notes: did adding "meaningless" help? No
+- **Change:** `unsure: gibberish, out of scope, …` → `unsure: gibberish, meaningless, out of scope, …`
+- **Result:** 92% → 83%, but every label the model returned was identical. The only difference was one **ERROR** in run 6 (*"I got an SMS link saying my account will be blocked today unless I verify."*): Groq 400, invalid `Triage` tool call.
+- **Why it's noise, not the prompt:**
+  - "Meaningless" adds nothing that "gibberish" didn't cover, and no eval message is gibberish.
+  - The tool-call error hits a random case on a random run (run 1: fraud case, run 6: SMS case), even at temp 0. Hosted APIs aren't fully deterministic.
+  - With 12 cases, one error = 8 points. One run per prompt can't separate a real change from luck.
+- **Consistent failure = real prompt problem:** multi-intent fails every run (*"Increase my credit card limit please, also my EMI got debited twice!"* → `unsure`; expected `cards` or `loans`). The prompt says "exactly ONE label" but not how to choose between two requests. Next fix to try: *"If the message has several requests, pick the most urgent one (fraud > cards/loans > accounts)."*
+- **How to compare prompts properly:** run each version 3–5 times and compare averages · count errors separately from wrong labels · change one thing at a time, aimed at consistent failures · retry on format errors (`.with_retry(stop_after_attempt=2)`).
+
+### Run 7 notes: the multi-intent rule fixed it
+- **Change:** added one line to the system prompt rules:
+  `- If the message has several requests, pick the most urgent one (fraud > cards/loans > accounts).`
+- **Result:** 92% → **100%**. The multi-intent case that failed in every earlier run now passes, and no tool-call error came up this run.
+- **Why it worked:** it targeted a *consistent* failure. The model wasn't confused about the domain; the prompt just never said how to choose between two requests, so it fell back to `unsure`. One clear decision rule fixed it. This is the opposite of run 6, where a vague wording change targeted nothing.
+- **Caveats (before calling it done):**
+  - One run. Repeat 3–5 times to confirm it holds, and that 100% wasn't partly luck on the random tool-call error.
+  - **This rule is banking-specific.** It names banking labels, but `SYSTEM` is shared by every domain, so on `DOMAIN=ecommerce` it refers to labels that don't exist. Re-run e-commerce (run 4 was 12/12 before the change). Better: move the priority order into each domain pack (e.g. a `"priority"` list in `triage`) and build the line from it, like `{label_lines}`.
+  - 100% on 12 cases ≠ 100% in production. Add harder multi-intent cases (e.g. fraud + a card request) to check that the priority order really holds.
 
 **What I learned (3 lines):**
 1.
