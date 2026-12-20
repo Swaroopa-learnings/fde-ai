@@ -33,5 +33,15 @@
 | 🛒 E-commerce | `summarise_reviews \| model` → `extract_pros_cons \| model` (two-step chain) | Output of step 1 is the input of step 2 |
 | ☁️ Cloud / IT training | The class "explain {service}" loop → an internal glossary or onboarding docs | One template, many inputs |
 
+## Day 4: output parsers and parallel chains in production
+| Domain | Pattern | Why |
+|---|---|---|
+| 🏦 Banking | `prompt \| model \| PydanticOutputParser(Dispute)` (or `with_structured_output`) on dispute emails | The case system needs typed fields (amount as a number, date as a date), not prose |
+| 🏦 Banking | `RunnableParallel(summary=…, risk_flags=…, reply_draft=…)` on one complaint | Three independent views of one message in the time of the slowest call; the agent sees all three |
+| 🛒 E-commerce | `CommaSeparatedListOutputParser` for product tags / SEO keywords | Output goes straight into a `tags` column as a list |
+| 🛒 E-commerce | `RunnableParallel(description=…, bullets=…, faq=…)` per product | One catalogue item → several content pieces at once |
+| 💬 Any chat UI | `prompt \| model \| StrOutputParser()` + `.stream()` | Stream plain text tokens to the browser |
+| 📊 Analytics | `JsonOutputParser` over feedback → `{sentiment, topic, urgency}` | Rows for a dashboard |
+
 ## Example scenario
 > An e-commerce customer types *"my parcel never came and I was charged twice"* → the app fills a `ChatPromptTemplate` (system: support-agent rules · placeholder: last 6 turns · human: new message) → the LLM returns JSON `{"intent": "refund", "category": "payments", "reply": "..."}` → code validates it, opens a refund ticket and shows the reply.

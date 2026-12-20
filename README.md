@@ -44,7 +44,7 @@ git add -A && git commit -m "Day N: REST APIs" && git push
 2. New topics get it automatically. For existing topics: `./scripts/new-topic.sh --sync` copies missing section files into every topic.
 
 ## Hands-on
-See [assignments/](assignments/README.md): 6 short builds (LLM gateway, triage classifier, structured extraction, guarded chat, bulk content pipeline, safe MCP tool server) that reuse the same code across banking, e-commerce or any domain you add.
+See [assignments/](assignments/README.md): 7 short builds (LLM gateway, triage classifier, structured extraction, guarded chat, bulk content pipeline, ticket enrichment, safe MCP tool server) that reuse the same code across banking, e-commerce or any domain you add.
 
 ## Topic index
 <!-- TOPIC-INDEX:START -->
@@ -53,7 +53,7 @@ See [assignments/](assignments/README.md): 6 short builds (LLM gateway, triage c
 |---|---|---|---|
 | 01 | [LLM Calling](topics/01-llm-calling/README.md) | 2026-12-02 → 12-04 | 🟢 |
 | 02 | [LangChain](topics/02-langchain/README.md) | 2026-12-04 | 🟢 |
-| 03 | [Prompting](topics/03-prompting/README.md) | 2026-12-08 → 12-10 | 🟢 |
+| 03 | [Prompting](topics/03-prompting/README.md) | 2026-12-08 → 12-11 | 🟢 |
 | 04 | [MCP](topics/04-mcp/README.md) | 2026-12-19 | 🟢 |
 
 <!-- TOPIC-INDEX:END -->

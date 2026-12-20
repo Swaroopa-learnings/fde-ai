@@ -6,9 +6,10 @@
 - Day 1: [`day_1_fundamentals_prompting.py`](code/day_1_fundamentals_prompting.py) · [`.ipynb`](code/day-1-fundamentals-prompting.ipynb)
 - Day 2: [`day_2_chat_prompt_templates.py`](code/day_2_chat_prompt_templates.py) · [`.ipynb`](code/day-2-chat-prompt-templates.ipynb)
 - Day 3: [`day_3_chain_operator_prompt_templates.py`](code/day_3_chain_operator_prompt_templates.py) · [`.ipynb`](code/day-3-chain-operator-prompt-templates.ipynb)
+- Day 4: [`day_4_lcel_output_parsers.py`](code/day_4_lcel_output_parsers.py) · [`.ipynb`](code/day-4-lcel-output-parsers.ipynb)
 - [`requirements.txt`](code/requirements.txt)
 
-<sub>Original: [GEN-AI › Prompting](https://github.com/CloudTechDevOps/GEN-AI/tree/main/Prompting) @ `9e51c59`, reference only (may become private).</sub>
+<sub>Original: [GEN-AI › Prompting](https://github.com/CloudTechDevOps/GEN-AI/tree/main/Prompting) @ `a157973`, reference only (may become private).</sub>
 
 ## Common setup (all days)
 ```bash
@@ -243,4 +244,96 @@ answers = chain.batch(
 )
 ```
 `batch` runs the calls in parallel (the loop runs them one by one), and the output is a list in the same order as the inputs.
+
+---
+## Day 4 — LCEL and output parsers
+Source: [`code/day_4_lcel_output_parsers.py`](code/day_4_lcel_output_parsers.py) · [`.ipynb`](code/day-4-lcel-output-parsers.ipynb)
+
+### 1. Without a parser: you get an AIMessage
+```python
+from langchain_core.prompts import PromptTemplate
+prompt = PromptTemplate.from_template("Explain {topic} in one sentence.")
+chain = prompt | model
+response = chain.invoke({"topic": "AWS"})
+print(type(response))              # <class 'langchain_core.messages.ai.AIMessage'>
+print(response.response_metadata)  # token_usage, model_name, finish_reason, ...
+```
+**Observed:** `additional_kwargs` contained `reasoning_content`: gpt-oss "thinks" first, and Groq returns that reasoning separately from the answer.
+
+### 2. StrOutputParser: just the text
+```python
+from langchain_core.output_parsers import StrOutputParser
+chain = prompt | model | StrOutputParser()     # prompt → model → parser (LCEL)
+chain.invoke({"topic": "AWS"})                  # → 'Amazon Web Services (AWS) is a cloud-computing platform ...'
+```
+
+### 3. CommaSeparatedListOutputParser
+```python
+from langchain_core.output_parsers import CommaSeparatedListOutputParser
+prompt = PromptTemplate.from_template("Explain AWS in one sentence.")   # no variables
+chain = prompt | model | CommaSeparatedListOutputParser()
+chain.invoke({})        # no variables → pass an empty dict
+```
+**Observed:** `['Amazon Web Services (AWS) is a global cloud-computing platform that delivers on-demand computing power', 'storage', 'databases', ...]`.
+The parser just **split a sentence on its commas**. The prompt never asked for a list, so the output was garbage. Fixed version:
+```python
+parser = CommaSeparatedListOutputParser()
+prompt = PromptTemplate.from_template(
+    "List 5 core AWS services.\n{format_instructions}",
+    partial_variables={"format_instructions": parser.get_format_instructions()},
+)   # format_instructions = "Your response should be a list of comma separated values, eg: `foo, bar, baz` ..."
+(prompt | model | parser).invoke({})   # → ['EC2', 'S3', 'RDS', 'Lambda', 'VPC']
+```
+
+### 4. "You try JSON" (class exercise), solved
+```python
+from langchain_core.output_parsers import JsonOutputParser
+parser = JsonOutputParser()
+prompt = PromptTemplate.from_template(
+    "Describe {topic}. Return JSON with keys: name, category, one_line_summary.\n{format_instructions}",
+    partial_variables={"format_instructions": parser.get_format_instructions()},
+)
+(prompt | model | parser).invoke({"topic": "Amazon S3"})
+# → {'name': 'Amazon S3', 'category': 'Storage', 'one_line_summary': '...'}   (a dict)
+```
+Typed version with validation:
+```python
+from pydantic import BaseModel
+from langchain_core.output_parsers import PydanticOutputParser
+class Service(BaseModel):
+    name: str
+    category: str
+    launched: int
+parser = PydanticOutputParser(pydantic_object=Service)   # same prompt pattern + parser.get_format_instructions()
+```
+Or skip parsing text altogether: `prompt | model.with_structured_output(Service)` (used in A02).
+
+### 5. RunnableParallel: two chains, one input
+```python
+from langchain_core.runnables import RunnableParallel
+prompt_a = PromptTemplate.from_template("Explain {topic} in one sentence.")
+prompt_b = PromptTemplate.from_template("Give one real-world short use of {topic}.")
+parallel_chain = RunnableParallel(
+    explanation=prompt_a | model | StrOutputParser(),
+    use_case=prompt_b | model | StrOutputParser(),
+)
+result = parallel_chain.invoke({"topic": "Amazon S3"})
+result["explanation"], result["use_case"]       # both strings, produced concurrently
+```
+
+### 6. Class exercise: different values per branch, solved
+```python
+prompt_a = PromptTemplate.from_template("Explain {topic_a} in one sentence.")
+prompt_b = PromptTemplate.from_template("Explain {topic_b} in one sentence.")
+both = RunnableParallel(a=prompt_a | model | StrOutputParser(), b=prompt_b | model | StrOutputParser())
+both.invoke({"topic_a": "python", "topic_b": "java"})   # one dict; each prompt uses its own key
+```
+
+### ✨ Production pattern (not in class): keep the input next to the outputs
+```python
+from langchain_core.runnables import RunnablePassthrough
+chain = {"topic": RunnablePassthrough(), "summary": prompt_a | model | StrOutputParser()}
+chain.invoke({"topic": "S3"})       # → {'topic': {'topic': 'S3'}, 'summary': '...'}
+```
+A dict in a chain becomes a `RunnableParallel` automatically.
 
