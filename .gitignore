@@ -10,3 +10,6 @@ node_modules/
 .idea/
 .vscode/
 !.env.example
+
+# local databases created by class examples (e.g. 04-mcp/sql-mongodb)
+*.db
