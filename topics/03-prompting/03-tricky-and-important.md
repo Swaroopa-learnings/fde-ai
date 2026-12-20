@@ -22,6 +22,14 @@
 | Calling the model in a `for` loop | Sequential: 5 calls = 5× latency; one failure stops the loop | `chain.batch(inputs, config={"max_concurrency": n})`, plus retries |
 | Bad input ("subne") still gets a confident answer | The model guesses ("subnet") and never asks back | Validate inputs before the call, or tell the model to answer "unknown" for unrecognised input |
 | `\|` order matters | `model \| template` makes no sense: types must line up (prompt → model → parser) | Read a chain left → right as a data pipeline |
+| **CSV parser split a sentence** (class) | `CommaSeparatedListOutputParser` only splits on commas; it never told the model to answer as a list | Put `parser.get_format_instructions()` in the prompt; ask for a list explicitly |
+| Parser can't fix bad output | Parsers read output after generation; they don't control it | Format instructions in the prompt, or `with_structured_output` |
+| `JsonOutputParser` on chatty text ("Sure! Here's the JSON…") | `OutputParserException` | Format instructions + temp 0; catch the exception and retry (or use structured output) |
+| `prompt.invoke({})` vs `.invoke()` | A template with **no variables** still needs an input: pass `{}` | `chain.invoke({})` |
+| `StrOutputParser` drops everything but the text | Token usage, finish reason and reasoning are gone after the parser | Log `usage_metadata` before parsing, or use callbacks / LangSmith for tracing |
+| `finish_reason: "length"` | Answer was cut by `max_tokens`; a JSON/list parser then fails on half an output | Check `response_metadata["finish_reason"]`; raise `max_tokens` |
+| `RunnableParallel` branches need different variables | Every branch gets the **same** input | Pass one dict containing all keys (`topic_a`, `topic_b`) |
+| `RunnableParallel` = N calls at once | Costs N× tokens; can hit rate limits | Only parallelise independent work; mind `max_concurrency` |
 
 ## 🔍 Deep dive: why structured output can still break
 *Found in A02: `with_structured_output(Triage)` crashed with Groq `400 tool_use_failed`. The model sent `label` + a made-up `docs` field, and no `reason`.*
@@ -74,6 +82,9 @@ class Triage(BaseModel):
 - **Day 3:** `a | b` = "run `a`, feed its output to `b`". Chain input = first step's input; chain output = last step's output.
 - `.format()` → `str` (for logging, or non-LangChain code). `.invoke()` → `PromptValue` (for chains).
 - Every Runnable has `invoke`, `batch`, `stream` and async versions, so a chain gets them for free.
+- **Day 4:** no parser → `AIMessage`. `StrOutputParser` → `str`. List/JSON/Pydantic parsers need **format instructions in the prompt**.
+- For structured data, prefer `with_structured_output` (schema goes to the provider) over parsing free text. Use parsers when the model has no tool calling / JSON mode, or for plain text and lists.
+- `RunnableParallel` = same input, several branches, one dict out. Total latency ≈ the slowest branch, not the sum.
 
 ## Common mistakes
 - ❌ Vague: "Tell me about our DB migration" → ✅ Context + constraint: "We have MySQL & PostgreSQL on-prem… suggest techniques in two lines."

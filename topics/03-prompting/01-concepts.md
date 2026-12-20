@@ -22,6 +22,12 @@
 | 15 | `PromptTemplate` | 3 | Reusable **plain-text** prompt with `{variables}` (no roles) |
 | 16 | `.format()` vs `.invoke()` | 3 | `.format()` → plain `str` · `.invoke()` → `PromptValue` that pipes into a model |
 | 17 | Batch over inputs | 3 | One template, many inputs (the AWS services loop); `chain.batch([...])` runs them in parallel |
+| 18 | Output parser | 4 | Last chain step that turns the model's `AIMessage` into the type you need (str, list, dict, object) |
+| 19 | `StrOutputParser` | 4 | `AIMessage` → plain `str` (just the text content) |
+| 20 | `CommaSeparatedListOutputParser` | 4 | Text → `list[str]`, split on commas |
+| 21 | `JsonOutputParser` / `PydanticOutputParser` | 4 | Text → `dict` / validated Pydantic object (class exercise: "you try JSON") |
+| 22 | LCEL | 4 | LangChain Expression Language: `prompt \| model \| parser` |
+| 23 | `RunnableParallel` | 4 | Runs several chains on the **same input** at the same time; returns a `dict` of their outputs |
 
 ## Explanations
 
@@ -69,10 +75,38 @@
 | `.format()` gives | `str` | `str` (messages flattened to text; rarely what you want) |
 | Use when | Quick single-instruction tasks, completion-style prompts | Anything needing a system prompt, examples or history (most real apps) |
 
+### Output parsers (Day 4)
+- **Why:** without a parser, `prompt | model` returns an **`AIMessage`**, not text. It carries:
+  - `content`: the answer text;
+  - `additional_kwargs`: extras, e.g. `reasoning_content` (gpt-oss on Groq returns its reasoning here);
+  - `response_metadata`: `token_usage`, `model_name`, `finish_reason`…;
+  - `usage_metadata`: input/output/total tokens in a standard shape;
+  - `tool_calls`, `id`.
+- **What a parser does:** takes that message (or text) and returns something your code can use directly. It's the last step of the chain: `prompt | model | parser`.
+
+| Parser | Output | Tell the model the format? | Use when |
+|---|---|---|---|
+| `StrOutputParser()` | `str` | No | Plain text answers, streaming text to a UI |
+| `CommaSeparatedListOutputParser()` | `list[str]` | **Yes**: `parser.get_format_instructions()` | Short lists: tags, keywords, product names |
+| `JsonOutputParser()` | `dict` | Yes | Flexible JSON; strips ```` ```json ```` fences |
+| `PydanticOutputParser(pydantic_object=M)` | `M` object (validated, types coerced) | Yes | Typed records when the model has no tool calling / JSON mode |
+| `model.with_structured_output(M)` | `M` object | No (schema sent via tool calling / JSON mode) | **Default choice for structured output today** (see A02) |
+
+> **Rule:** a parser only *reads* the output; it can't make the model produce the right format. That's the prompt's job (format instructions) or the provider's (structured output).
+
+### LCEL and RunnableParallel (Day 4)
+- **LCEL** = composing Runnables with `|`. Every step has the same interface (`invoke`, `batch`, `stream`, async), so the whole chain does too.
+- **`RunnableParallel(a=chain_a, b=chain_b)`:** gives the **same input** to every branch, runs them concurrently, and returns `{"a": ..., "b": ...}`.
+  - Different variables per branch? Pass **one dict with all of them**: `{"topic_a": "python", "topic_b": "java"}`. Each prompt takes only the keys it needs (the class "try topic_a / topic_b" exercise).
+  - A plain **dict inside a chain** is turned into a `RunnableParallel` automatically: `{"a": chain_a, "b": chain_b} | next_step`.
+  - `RunnablePassthrough()` as a branch passes the input through unchanged, e.g. to keep the original question next to the answer.
+
 ## Key terms
 - **System prompt** — top-level instruction defining behaviour and guardrails.
 - **In-context learning** — the model learns a pattern from examples *in the prompt*, with no retraining.
 - **PromptValue** — the filled template output; can become a string or a list of messages.
+- **Output parser** — chain step that converts model output into a usable Python type.
+- **`RunnableParallel`** — runs several Runnables on the same input concurrently; output is a dict.
 - **Runnable** — LangChain's common interface: `invoke`, `batch`, `stream` (+ async `a…` versions).
 - **LCEL** — LangChain Expression Language: building chains with `|`.
 - **Prompt injection** — user input that tries to override your instructions.

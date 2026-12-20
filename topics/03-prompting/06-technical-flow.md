@@ -80,6 +80,26 @@ flowchart LR
 
 **PromptTemplate path:** `PromptTemplate.invoke({...})` → `StringPromptValue` → the chat model converts it to `[HumanMessage(text)]` → no system message.
 
+## Day 4: parsers and RunnableParallel
+```mermaid
+flowchart LR
+    IN["input dict<br/>{topic: 'Amazon S3'}"] --> RP{{RunnableParallel}}
+    RP --> A["prompt_a → model → StrOutputParser"]
+    RP --> B["prompt_b → model → StrOutputParser"]
+    A --> OUT["{explanation: str,<br/>use_case: str}"]
+    B --> OUT
+```
+| Step | What happens |
+|---|---|
+| `prompt \| model` | Returns `AIMessage(content, additional_kwargs, response_metadata, usage_metadata, tool_calls)` |
+| `\| StrOutputParser()` | Returns `message.content` as `str`; streams text chunks with `.stream()` |
+| `\| CommaSeparatedListOutputParser()` | `text.split(",")` with trimming (handles quoted values) → `list[str]` |
+| `\| JsonOutputParser()` | Strips ```` ```json ```` fences, parses JSON → `dict`; invalid → `OutputParserException` |
+| `\| PydanticOutputParser(M)` | JSON → `M(**data)` with type coercion ("2006" → 2006); invalid → `OutputParserException` |
+| `RunnableParallel(a=…, b=…)` | Same input to each branch, run on a thread pool → `{"a": …, "b": …}` |
+
+**Where format instructions fit:** `parser.get_format_instructions()` → injected into the prompt (`partial_variables`) → model follows it (usually) → parser reads the result.
+
 ## Failure paths & handling
 | Failure point | What happens | Handling |
 |---|---|---|
@@ -90,6 +110,8 @@ flowchart LR
 | History too long | Context overflow / high cost | Keep last N turns, or summarise older ones |
 | `str` passed to a 2+ variable template | `TypeError: Expected mapping type` | Pass a dict |
 | Sequential loop over many inputs | Slow; one error stops everything | `batch` + `max_concurrency` + `.with_retry()` |
+| Free text doesn't match the parser | `OutputParserException` | Format instructions in the prompt; retry; prefer `with_structured_output` |
+| Answer truncated (`finish_reason: length`) | Parser fails on half a JSON/list | Check `finish_reason`; raise `max_tokens` |
 | Injection in user text | Model breaks rules | Role separation, output validation, guardrails |
 
 ## Where it fits in a production stack
