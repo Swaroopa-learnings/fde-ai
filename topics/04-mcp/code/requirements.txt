@@ -1,0 +1,7 @@
+python-dotenv
+mcp                      # MCP Python SDK: FastMCP server
+langchain                # create_agent
+langchain-groq
+langchain-mcp-adapters   # MultiServerMCPClient: MCP tools -> LangChain tools
+httpx                    # external-apis server
+pymongo                  # sql-mongodb server

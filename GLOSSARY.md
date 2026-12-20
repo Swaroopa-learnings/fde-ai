@@ -4,6 +4,7 @@ One line per term, alphabetical. Link to the topic where it's explained.
 
 | Term | Meaning | Topic |
 |---|---|---|
+| Agent | LLM that calls tools in a loop until it can answer (`create_agent`) | [04](topics/04-mcp/01-concepts.md) |
 | AIMessage | LangChain's standard model-response object (`.content`, `.text`, `.usage_metadata`) | [02](topics/02-langchain/01-concepts.md) |
 | API key | Secret that authenticates calls to a provider; keep in `.env` | [01](topics/01-llm-calling/01-concepts.md) |
 | Chain | Steps joined so each output feeds the next; built with `\|` → `RunnableSequence` | [03](topics/03-prompting/01-concepts.md) |
@@ -13,6 +14,7 @@ One line per term, alphabetical. Link to the topic where it's explained.
 | Context window | Max tokens (input + output) a model can handle per call | [01](topics/01-llm-calling/01-concepts.md) |
 | Contextual prompting | Giving situation-specific facts in the prompt | [03](topics/03-prompting/01-concepts.md) |
 | Fallbacks | `.with_fallbacks([...])`: try the next model when one raises | [02](topics/02-langchain/01-concepts.md) |
+| FastMCP | MCP Python SDK helper for building servers with decorators | [04](topics/04-mcp/01-concepts.md) |
 | Few-shot | Prompt with several input→output examples | [03](topics/03-prompting/01-concepts.md) |
 | Groq | Cloud provider serving open-weight models with very low latency; OpenAI-compatible API | [01](topics/01-llm-calling/01-concepts.md) |
 | Hugging Face | Model hub + `transformers` library to run models locally or hosted | [01](topics/01-llm-calling/01-concepts.md) |
@@ -20,6 +22,9 @@ One line per term, alphabetical. Link to the topic where it's explained.
 | LangChain | Open-source framework for building LLM apps with a standard interface | [02](topics/02-langchain/01-concepts.md) |
 | LCEL | LangChain Expression Language: `prompt \| model \| parser` | [02](topics/02-langchain/01-concepts.md) |
 | max_tokens / num_predict | Cap on output tokens | [01](topics/01-llm-calling/01-concepts.md) |
+| MCP | Model Context Protocol: standard protocol for LLM apps to discover and call tools in servers | [04](topics/04-mcp/01-concepts.md) |
+| MCP client | Connects an app to an MCP server; lists and calls its tools (`MultiServerMCPClient`) | [04](topics/04-mcp/01-concepts.md) |
+| MCP server | Process exposing tools/resources/prompts over MCP (e.g. FastMCP with `@mcp.tool()`) | [04](topics/04-mcp/01-concepts.md) |
 | MessagesPlaceholder | Template slot for a list of messages (chat history) | [03](topics/03-prompting/01-concepts.md) |
 | Ollama | Tool to download and run LLMs locally/offline | [01](topics/01-llm-calling/01-concepts.md) |
 | One-shot | Prompt with exactly one example | [03](topics/03-prompting/01-concepts.md) |
@@ -38,6 +43,8 @@ One line per term, alphabetical. Link to the topic where it's explained.
 | System message | Top-level instruction defining model behaviour | [03](topics/03-prompting/01-concepts.md) |
 | Temperature | Randomness of token sampling (low = focused, high = creative) | [01](topics/01-llm-calling/01-concepts.md) |
 | Token | Sub-word unit; unit of cost and limits | [01](topics/01-llm-calling/01-concepts.md) |
+| Tool allow-list | Explicit set of tools an agent may use; client-side, not a security boundary | [04](topics/04-mcp/01-concepts.md) |
 | top_k | Sample only from the K most likely next tokens | [01](topics/01-llm-calling/01-concepts.md) |
 | top_p | Sample from the smallest token set whose probability sums to P | [01](topics/01-llm-calling/01-concepts.md) |
+| Transport (MCP) | How client and server talk: `stdio` (local subprocess) or streamable HTTP (URL) | [04](topics/04-mcp/01-concepts.md) |
 | Zero-shot | Prompt with no examples | [03](topics/03-prompting/01-concepts.md) |

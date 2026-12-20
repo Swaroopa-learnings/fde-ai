@@ -3,3 +3,5 @@ langchain
 langchain-groq
 langchain-ollama   # local fallback model in A01
 pydantic
+mcp                      # A07: FastMCP server
+langchain-mcp-adapters   # A07: MultiServerMCPClient
