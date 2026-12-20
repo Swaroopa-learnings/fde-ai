@@ -25,10 +25,13 @@ One line per term, alphabetical. Link to the topic where it's explained.
 | One-shot | Prompt with exactly one example | [03](topics/03-prompting/01-concepts.md) |
 | Open-weight model | Weights public & downloadable (Gemma, Qwen, gpt-oss) | [01](topics/01-llm-calling/01-concepts.md) |
 | OpenAI-compatible API | Provider accepting OpenAI's request format; swap via `base_url` | [01](topics/01-llm-calling/01-concepts.md) |
+| Output parser | Last chain step that turns the model's output into a `str`, list, dict or object | [03](topics/03-prompting/01-concepts.md) |
+| OutputParserException | Raised when model text doesn't match what the parser expects (bad JSON, wrong format) | [03](topics/03-prompting/01-concepts.md) |
 | Prompt injection | User input that tries to override the prompt's instructions | [03](topics/03-prompting/03-tricky-and-important.md) |
 | PromptTemplate | Plain-text template with `{variables}`; `.format()` → str, `.invoke()` → PromptValue | [03](topics/03-prompting/01-concepts.md) |
 | Role-based prompting | Assigning a persona ("You are an AWS architect") | [03](topics/03-prompting/01-concepts.md) |
 | Runnable | LangChain's universal interface: `invoke`, `batch`, `stream` | [02](topics/02-langchain/01-concepts.md) |
+| RunnableParallel | Runs several chains on the same input concurrently; returns a dict of results | [03](topics/03-prompting/01-concepts.md) |
 | SDK | Provider library wrapping HTTP, auth, retries, parsing | [01](topics/01-llm-calling/01-concepts.md) |
 | StrOutputParser | Chain step that turns an `AIMessage` into a plain `str` | [03](topics/03-prompting/01-concepts.md) |
 | Structured prompting | Forcing an output format (JSON/table/CSV), ideally with a schema | [03](topics/03-prompting/01-concepts.md) |
