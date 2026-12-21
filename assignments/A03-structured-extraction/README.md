@@ -48,10 +48,22 @@ Document and email → structured record is the **#1 enterprise GenAI use case**
 - Batch all docs with `.batch()` and compare total latency vs a sequential loop.
 
 ## My results
+Model `qwen/qwen3.8-27b` on Groq, temp 0, reference date 2026-12-10. One run per pack.
+
 | Run | Domain | Field accuracy | Retries used | Mismatches |
 |---|---|---|---|---|
-| 1 | banking | /24 | | |
-| 2 | ecommerce | /24 | | |
+| 1 | banking | 24/24 (100%) | not counted (no errors) | none |
+| 2 | ecommerce | 23/24 (96%) | not counted (no errors) | doc 3 `item`: got "running shoes size 9", expected "running shoes" |
+
+**Acceptance checks:** all 5 pass.
+- Banking doc 2: `card_last4 = "1234"`; the full card number is not in the output.
+- Banking doc 4: `needs_info = [amount, currency, transaction_date]`, all three `null`.
+- "yesterday" → `2026-12-09`.
+- E-commerce: `ord-77001` → `ORD-77001`; doc 3 `outside_return_window = True` (56 days > 30).
 
 **What I learned (3 lines):**
-1.
+1. Every field is nullable in the schema; "required" is checked in code (`needs_info`), so the model leaves missing values as `null` instead of inventing them.
+2. Rules (card masking, amount > 0, date not in the future, order-ID format, return window) run in Python, driven by the pack's rule text, so the same code works for both domains.
+3. The one miss is a span-boundary problem ("size 9" kept in `item`). A better field description fixes it more reliably than a stricter prompt.
+
+**Still to fix:** FAIL/ERROR lines print the whole email, so a failure on banking doc 2 would log the full card number. Docs that raise an error are not counted in the accuracy total.
