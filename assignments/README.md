@@ -24,6 +24,7 @@ You write the code; each folder gives you a brief, a starter file with **functio
 | A05 | [Bulk Content Pipeline](A05-bulk-content-pipeline/README.md) | [03 Prompting (Day 3)](../topics/03-prompting/README.md) · [02 LangChain](../topics/02-langchain/README.md) | Generating text for thousands of catalogue items on a rate-limited API, safely | ⬜ |
 | A06 | [Ticket Enrichment Fan-out](A06-ticket-enrichment/README.md) | [03 Prompting (Day 4)](../topics/03-prompting/README.md) · [02 LangChain](../topics/02-langchain/README.md) | Summary, tags, sentiment and urgency for every ticket, fast, without one bad answer breaking the rest | ⬜ |
 | A07 | [Safe Domain Tool Server](A07-domain-tool-server/README.md) | [04 MCP](../topics/04-mcp/README.md) · [03 Prompting](../topics/03-prompting/README.md) | Letting an AI assistant read internal data through MCP, without ever writing unconfirmed or obeying text inside the data | ⬜ |
+| A08 | [Customer Memory](A08-customer-memory/README.md) | [05 Memory](../topics/05-memory/README.md) · [03 Prompting](../topics/03-prompting/README.md) | An assistant that remembers returning customers, never mixes them up and can delete their data | ⬜ |
 
 Status: ⬜ not started · 🟡 in progress · ✅ done
 

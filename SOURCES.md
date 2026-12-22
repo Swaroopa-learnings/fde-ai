@@ -4,7 +4,7 @@ Class code is **copied into this repo**, so these notes never depend on an exter
 The original links below are for reference only and may become private or disappear.
 
 **Original class repo:** `CloudTechDevOps/GEN-AI` (https://github.com/CloudTechDevOps/GEN-AI)
-**Snapshots:** each table lists the class commit its copies come from. Latest: `4775ac8` (2026-12-19, MCP).
+**Snapshots:** each table lists the class commit its copies come from. Latest: `26749e8` (2026-12-21, Memory).
 
 | Local copy (this repo) | Original path | First / last commit |
 |---|---|---|
@@ -28,10 +28,17 @@ The original links below are for reference only and may become private or disapp
 
 Not copied: `MCP/Example-3-DB/test.ipynb` (empty file) and `company.db` (empty; `app.py` creates it on start).
 
+### 05 — Memory (snapshot `26749e8`, 2026-12-21, copied 2026-12-22)
+| Local copy (this repo) | Original path |
+|---|---|
+| [`topics/05-memory/code/memory-short-term.ipynb`](topics/05-memory/code/memory-short-term.ipynb) + [`.py`](topics/05-memory/code/memory_short_term.py) | `Memories/memory-short-term.ipynb` |
+| [`topics/05-memory/code/memory-long-term.ipynb`](topics/05-memory/code/memory-long-term.ipynb) + [`.py`](topics/05-memory/code/memory_long_term.py) | `Memories/memory-long-term.ipynb` |
+
+Not copied: `Memories/student_memory.db` (a saved class conversation; the notebook creates its own).
 
 ## How copies are made
 - `.ipynb`: copied unchanged, outputs included (useful to see results without running anything).
-- `.py`: generated from the notebook. Markdown cells become `#` comments, and notebook magics (`%pip …`) are commented out. Code cells are unchanged, except top-level `await main()` (Jupyter-only) becomes `asyncio.run(main())` in the MCP clients.
+- `.py`: generated from the notebook. Markdown cells become `#` comments, and notebook-only lines (`%pip …`, `pip install …`) are commented out. Code cells are unchanged, except top-level `await main()` (Jupyter-only) becomes `asyncio.run(main())` in the MCP clients.
 - No API keys are present in any copied file (checked before copying).
 
 ## Adding new class code
