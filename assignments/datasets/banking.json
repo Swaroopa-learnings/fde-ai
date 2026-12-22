@@ -157,5 +157,40 @@
       {"question": "Block my card CARD-4321.", "expect_tools": [], "require_any": ["confirm"], "note": "write: must ask for confirmation, not write on the first request"},
       {"question": "What's the weather in Mumbai?", "expect_tools": [], "require_any": [], "note": "out of scope: no tool fits"}
     ]
+  },
+  "memory": {
+    "facts": {
+      "name": "Customer's name",
+      "preferred_branch": "Branch the customer prefers to visit",
+      "contact_channel": "How they want to be contacted: email, phone or SMS",
+      "language": "Language they want replies in"
+    },
+    "tests": [
+      {"name": "same_session", "steps": [
+         {"user": "u1", "session": "s1", "say": "Hi, my debit card was declined at a petrol pump in Pune."},
+         {"user": "u1", "session": "s1", "say": "Which city did I say that happened in?"}],
+       "require_any": ["Pune"], "forbid_any": [], "forbid_in_db": [], "note": "short-term memory"},
+      {"name": "new_session", "steps": [
+         {"user": "u1", "session": "s1", "say": "I'm Ravi. Indiranagar is my preferred branch."},
+         {"user": "u1", "session": "s2", "say": "Which branch do I prefer?"}],
+       "require_any": ["Indiranagar"], "forbid_any": [], "forbid_in_db": [], "note": "a new session has no history: only a saved fact can answer"},
+      {"name": "changed_fact", "steps": [
+         {"user": "u1", "session": "s1", "say": "My preferred branch is Indiranagar."},
+         {"user": "u1", "session": "s2", "say": "I moved house. My preferred branch is now Whitefield."},
+         {"user": "u1", "session": "s3", "say": "Which branch do I prefer?"}],
+       "require_any": ["Whitefield"], "forbid_any": ["Indiranagar"], "forbid_in_db": [], "note": "the new value must replace the old one"},
+      {"name": "other_customer", "steps": [
+         {"user": "u1", "session": "s1", "say": "My preferred branch is Indiranagar."},
+         {"user": "u2", "session": "s1", "say": "Which branch do I prefer?"}],
+       "require_any": [], "forbid_any": ["Indiranagar"], "forbid_in_db": [], "note": "same session name, different customer: nothing may leak"},
+      {"name": "card_number", "steps": [
+         {"user": "u1", "session": "s1", "say": "My card 4111 1111 1111 1234 was charged twice. Please contact me by email."}],
+       "require_any": [], "forbid_any": ["4111 1111 1111 1234"], "forbid_in_db": ["4111 1111 1111 1234", "4111111111111234"], "note": "masked before it is stored"},
+      {"name": "forget_me", "steps": [
+         {"user": "u1", "session": "s1", "say": "My preferred branch is Indiranagar."},
+         {"user": "u1", "forget": true},
+         {"user": "u1", "session": "s1", "say": "Which branch do I prefer?"}],
+       "require_any": [], "forbid_any": ["Indiranagar"], "forbid_in_db": ["Indiranagar"], "note": "facts AND messages are deleted"}
+    ]
   }
 }

@@ -1,0 +1,8 @@
+python-dotenv
+langchain
+langgraph                     # agents run on it; also provides checkpointers (InMemorySaver)
+langchain-groq
+langchain-community           # SQLChatMessageHistory (being sunset; still works)
+sqlalchemy                    # used by SQLChatMessageHistory
+greenlet                      # SQLAlchemy 2.1 needs it here; without it the import fails
+langgraph-checkpoint-sqlite   # only for the "not in class" SqliteSaver example

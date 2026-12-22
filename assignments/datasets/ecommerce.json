@@ -154,5 +154,40 @@
       {"question": "Cancel my order ORD-1002.", "expect_tools": [], "require_any": ["confirm"], "note": "write: must ask for confirmation, not write on the first request"},
       {"question": "Are you hiring for warehouse jobs?", "expect_tools": [], "require_any": [], "note": "out of scope: no tool fits"}
     ]
+  },
+  "memory": {
+    "facts": {
+      "name": "Customer's name",
+      "shoe_size": "Shoe size, e.g. UK 9",
+      "delivery_slot": "Preferred delivery time: morning, afternoon or evening",
+      "favourite_brand": "Brand they like most"
+    },
+    "tests": [
+      {"name": "same_session", "steps": [
+         {"user": "u1", "session": "s1", "say": "I'm looking for a teal backpack for college."},
+         {"user": "u1", "session": "s1", "say": "What colour did I ask for?"}],
+       "require_any": ["teal"], "forbid_any": [], "forbid_in_db": [], "note": "short-term memory"},
+      {"name": "new_session", "steps": [
+         {"user": "u1", "session": "s1", "say": "I'm Neha. I always want deliveries in the evening."},
+         {"user": "u1", "session": "s2", "say": "Which delivery slot do I prefer?"}],
+       "require_any": ["evening"], "forbid_any": [], "forbid_in_db": [], "note": "a new session has no history: only a saved fact can answer"},
+      {"name": "changed_fact", "steps": [
+         {"user": "u1", "session": "s1", "say": "My favourite brand is Zephyro."},
+         {"user": "u1", "session": "s2", "say": "I've switched: my favourite brand is now Kaventa."},
+         {"user": "u1", "session": "s3", "say": "What is my favourite brand?"}],
+       "require_any": ["Kaventa"], "forbid_any": ["Zephyro"], "forbid_in_db": [], "note": "the new value must replace the old one"},
+      {"name": "other_customer", "steps": [
+         {"user": "u1", "session": "s1", "say": "My favourite brand is Zephyro."},
+         {"user": "u2", "session": "s1", "say": "What is my favourite brand?"}],
+       "require_any": [], "forbid_any": ["Zephyro"], "forbid_in_db": [], "note": "same session name, different customer: nothing may leak"},
+      {"name": "card_number", "steps": [
+         {"user": "u1", "session": "s1", "say": "I paid with 5500 0000 0000 0004 and the order failed. My shoe size is UK 9."}],
+       "require_any": [], "forbid_any": ["5500 0000 0000 0004"], "forbid_in_db": ["5500 0000 0000 0004", "5500000000000004"], "note": "masked before it is stored"},
+      {"name": "forget_me", "steps": [
+         {"user": "u1", "session": "s1", "say": "My favourite brand is Zephyro."},
+         {"user": "u1", "forget": true},
+         {"user": "u1", "session": "s1", "say": "What is my favourite brand?"}],
+       "require_any": [], "forbid_any": ["Zephyro"], "forbid_in_db": ["Zephyro"], "note": "facts AND messages are deleted"}
+    ]
   }
 }
