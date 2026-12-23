@@ -4,7 +4,7 @@ Quick-reference notes for my Forward Deployed Engineer (FDE) course — one fold
 
 ## How it's organised
 ```
-fde-course-notes/
+fde-ai/
 ├── README.md                 ← you are here (index of all topics)
 ├── GLOSSARY.md               ← every term, A–Z, one line each
 ├── SOURCES.md                ← where each copied file came from (originals are reference only)
