@@ -66,4 +66,6 @@ Model `qwen/qwen3.8-27b` on Groq, temp 0, reference date 2026-12-10. One run per
 2. Rules (card masking, amount > 0, date not in the future, order-ID format, return window) run in Python, driven by the pack's rule text, so the same code works for both domains.
 3. The one miss is a span-boundary problem ("size 9" kept in `item`). A better field description fixes it more reliably than a stricter prompt.
 
-**Still to fix:** FAIL/ERROR lines print the whole email, so a failure on banking doc 2 would log the full card number. Docs that raise an error are not counted in the accuracy total.
+**Fixed after the first run:** FAIL/ERROR lines printed the whole email, so a failure on banking doc 2 would have logged the full card number. They now print only the doc number.
+
+**Still to fix:** Docs that raise an error are not counted in the accuracy total.

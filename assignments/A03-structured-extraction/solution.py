@@ -133,12 +133,13 @@ def evaluate() -> float:
     success_count = 0
     total_fields = 0
 
-    for doc in docs:
+    for doc_number, doc in enumerate(docs, start=1):
         try:
             record = extract(doc["text"], doc["reference_date"])
             record = apply_rules(record, doc["reference_date"])
         except Exception as e:
-            print(f"ERROR: {doc['text']}\n  {type(e).__name__}: {str(e)[:120]}")
+            # Only the error type: the email text and error message can contain a full card number
+            print(f"ERROR: doc {doc_number}: {type(e).__name__}")
             continue
 
         for field in EXTRACTION["fields"]:
@@ -148,7 +149,7 @@ def evaluate() -> float:
             total_fields += 1
             if actual_value != expected_value:
                 print(
-                    f"FAIL: {doc['text']}\n  field '{field_name}': got '{actual_value}', expected '{expected_value}'"
+                    f"FAIL: doc {doc_number}, field '{field_name}': got '{actual_value}', expected '{expected_value}'"
                 )
             else:
                 success_count += 1
