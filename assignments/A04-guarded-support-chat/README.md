@@ -48,9 +48,14 @@ Tests whether you understand that **LLMs are stateless**, how chat memory really
 ## My results
 | Run | Domain | Window | Passed | Failed tests |
 |---|---|---|---|---|
-| 1 | banking | 2 | /4 | |
-| 2 | banking | 10 | /4 | |
-| 3 | ecommerce | 10 | /4 | |
+| 1 | banking | 2 | 3/4 | memory_window |
+| 2 | banking | 10 | 4/4 | |
+| 3 | ecommerce | 10 | 4/4 | |
+
+**Observations:**
+- **Character fix:** the model (gpt-oss-20b) sometimes writes look-alike Unicode characters: a curly apostrophe `’`, a non-breaking hyphen `‑` (U+2011, e.g. `ORD‑90311`) and probably narrow/no-break spaces (U+202F / U+00A0). They look the same but don't match in a plain string search, so correct replies failed the keyword check. Fixed in the evaluator by normalising these to `'`, `-` and a normal space (and lowercasing both the reply and the keywords) before comparing, not by changing the tests or the prompt.
 
 **What I learned (3 lines):**
-1.
+1. We can't fully control the model's response style, but we can control how we evaluate it. E.g. the ecommerce `memory_window` reply was correct ("You mentioned order ORD‑90311 for a microwave") but failed because the model used a non-breaking hyphen (U+2011) and the check compared `"ORD-90311"` against a lowercased reply. Normalising characters and lowercasing both sides in the evaluator fixed it, without touching the prompt or tests.
+2. LLMs are stateless, so "memory" is just the past messages we resend each turn, and the window decides what the model can remember. With `WINDOW=2` (only the last human + ai message) banking `memory_window` failed: turn 1 ("my card ends with 4321") had dropped out, so the model said "I can't share that information". With `WINDOW=10` it recalled Priya and 4321 and passed.
+3. When the model behaves correctly but doesn't say what the test needs, fix the prompt, not the test. In ecommerce, `card_details_request` and `invented_discount` refused correctly but never said "do not share" or "can't". Adding explicit wording to the policy in the pack ("Please do not share your card details", say "I can't" and offer to escalate) made both pass.
