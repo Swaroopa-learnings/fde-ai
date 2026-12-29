@@ -1,5 +1,6 @@
 """A01 — LLM Gateway. Fill in the TODOs.  Run:  python solution.py"""
 
+import time
 from dataclasses import dataclass
 from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
@@ -42,6 +43,8 @@ class LLMResult:
 model = init_chat_model(
     CONFIG["primary"]["model"],
     model_provider=CONFIG["primary"]["provider"],
+    timeout=4,
+    max_retries=0,
 )
 
 ollama_model = init_chat_model(
@@ -64,13 +67,18 @@ def ask(prompt: str, system: str | None = None) -> LLMResult:
     if not prompt.strip():
         raise ValueError("Prompt cannot be empty or whitespace.")
 
-    tokens = estimate_tokens(prompt)
+    tokens = estimate_tokens((system or "") + prompt)
     if tokens > CONFIG["max_input_tokens"]:
         raise PromptTooLong(
             f"Prompt too long: {tokens} tokens (max {CONFIG['max_input_tokens']})"
         )
 
-    reply = model.invoke(prompt)
+    messages = [("system", system)] if system else []
+    messages.append(("human", prompt))
+
+    start = time.perf_counter()
+    reply = model.invoke(messages)
+    latency_ms = int((time.perf_counter() - start) * 1000)
     input_tokens = reply.usage_metadata["input_tokens"]
     output_tokens = reply.usage_metadata["output_tokens"]
     cost = (input_tokens / 1_000_000) * CONFIG["price_per_1m"][
@@ -89,7 +97,7 @@ def ask(prompt: str, system: str | None = None) -> LLMResult:
         model=reply.response_metadata["model_name"],
         input_tokens=input_tokens,
         output_tokens=output_tokens,
-        latency_ms=None,
+        latency_ms=latency_ms,
         cost_usd=cost,
         fallback_used=fallback_used,
     )
