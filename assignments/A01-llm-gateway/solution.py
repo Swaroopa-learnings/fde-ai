@@ -3,7 +3,6 @@
 import time
 from dataclasses import dataclass
 from dotenv import load_dotenv
-from langchain_core.prompts import ChatPromptTemplate
 from langchain.chat_models import init_chat_model
 import tiktoken
 
