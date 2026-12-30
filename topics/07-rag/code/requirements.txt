@@ -1,0 +1,11 @@
+python-dotenv
+langchain
+langchain-groq                # only for the YouTube questions
+langchain-community           # document loaders (being sunset; still works)
+langchain-text-splitters
+pypdf                         # PyPDFLoader
+docx2txt                      # Docx2txtLoader
+jq                            # JSONLoader
+youtube-transcript-api        # YoutubeLoader
+pytube                        # YoutubeLoader with add_video_info=True
+tiktoken                      # only for the "not in class" token splitter

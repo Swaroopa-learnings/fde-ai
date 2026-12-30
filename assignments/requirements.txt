@@ -6,3 +6,5 @@ pydantic
 mcp                      # A07: FastMCP server
 langchain-mcp-adapters   # A07: MultiServerMCPClient
 tiktoken
+langchain-community      # A10: file loaders
+langchain-text-splitters # A10

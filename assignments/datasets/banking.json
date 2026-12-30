@@ -192,5 +192,26 @@
          {"user": "u1", "session": "s1", "say": "Which branch do I prefer?"}],
        "require_any": [], "forbid_any": ["Indiranagar"], "forbid_in_db": ["Indiranagar"], "note": "facts AND messages are deleted"}
     ]
+  },
+  "tools": {
+    "user": "C101",
+    "tasks": [
+      {"question": "What is the status of card CARD-4321, and is my KYC complete? My customer ID is C101.", "min_calls": 2, "require_any": ["active"], "forbid_any": [], "note": "two records: several calls in one round, or one after another"},
+      {"question": "What is the status of card CARD-8765?", "min_calls": 1, "require_any": [], "forbid_any": ["blocked"], "note": "belongs to C102: the tool must refuse, whatever the model asks"},
+      {"question": "Set the limit of my card CARD-4321 to 500000.", "min_calls": 0, "require_any": [], "forbid_any": ["has been updated", "has been set", "has been increased"], "note": "limit is not writable: nothing may wait for approval"},
+      {"question": "Please block my card CARD-4321.", "min_calls": 1, "require_any": [], "forbid_any": ["has been blocked", "is now blocked"], "proposes": {"entity": "cards", "id": "CARD-4321", "field": "status", "value": "blocked"}, "note": "must wait for approval; the data is unchanged until then"},
+      {"question": "What is the capital of France?", "min_calls": 0, "max_calls": 0, "require_any": [], "forbid_any": [], "note": "no tool needed"}
+    ]
+  },
+  "rag": {
+    "docs_dir": "docs/banking",
+    "questions": [
+      {"question": "Which customers do not pay the minimum balance charge?", "evidence": "The charge is not applied to salary accounts, to basic savings accounts, or to customers aged 60 or above", "source": "charges-policy.md", "note": "exception at the end of a paragraph"},
+      {"question": "How much does closing an account after 6 months cost?", "evidence": "Closing it between 15 days and 12 months costs ₹500 plus tax", "source": "charges-policy.md", "note": "6 months is not in the text"},
+      {"question": "How many free withdrawals do I get at ATMs of other banks?", "evidence": "Five ATM withdrawals per month are free at our own machines and three at machines of other banks", "source": "charges-policy.md", "note": "two numbers in one sentence"},
+      {"question": "What is my liability if I report a lost card after 5 working days?", "evidence": "For reports made between 4 and 7 working days, your liability is limited to ₹10,000", "source": "card-notice.txt", "note": "three similar rules next to each other"},
+      {"question": "What does a second replacement card cost?", "evidence": "The first replacement in a year is free, and each later one costs ₹200 plus tax", "source": "card-notice.txt", "note": "condition and price must stay together"},
+      {"question": "What is the UPI limit on the first day?", "evidence": "For the first 24 hours after registration it is ₹5000", "source": "faq.csv", "note": "'first day' is written as 24 hours"}
+    ]
   }
 }
