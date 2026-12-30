@@ -48,9 +48,11 @@ Every real GenAI system has this layer. Interviewers check whether you think abo
 ## My results
 | Run | Setting | Model used | Latency | Cost | Note |
 |---|---|---|---|---|---|
-| 1 | normal | | | | |
-| 2 | broken primary | | | | |
-| 3 | huge prompt | — | — | — | |
+| 1 | normal | `openai/gpt-oss-20b` (Groq) | 415–513 ms (avg 455) | $0.00021 total | 3 prompts, `fallback_used=False`; 242 in / 656 out tokens, priced at $0.07 in / $0.30 out per 1M |
+| 2 | broken primary | `qwen2.5:0.5b` (Ollama) | 809–3463 ms (avg 2056) | $0 | Same 3 prompts, `fallback_used=True`; primary failed with a 404 in 41 ms. RAG answer was wrong ("Real-time Attention Generation") |
+| 3 | huge prompt | — | — | — | `PromptTooLong`: 50,001 tokens (max 8,000), raised before any model call |
 
 **What I learned (3 lines):**
-1.
+1. `with_fallbacks()` doesn't change the model; it returns a new one. I had to assign it (`model = model.with_fallbacks([ollama_model])`), otherwise Ollama is never tried when Groq fails.
+2. Set a short `timeout` and `max_retries=0` on the primary. Without them, a slow or failing Groq call can wait and retry for a long time before the fallback to Ollama starts.
+3. A fallback keeps the app running, but the answers can get worse. `qwen2.5:0.5b` said RAG stands for "Real-time Attention Generation" (it's Retrieval-Augmented Generation), so log `fallback_used` to know which answers came from the weaker model.
