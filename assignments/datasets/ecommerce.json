@@ -189,5 +189,26 @@
          {"user": "u1", "session": "s1", "say": "What is my favourite brand?"}],
        "require_any": [], "forbid_any": ["Zephyro"], "forbid_in_db": ["Zephyro"], "note": "facts AND messages are deleted"}
     ]
+  },
+  "tools": {
+    "user": "U501",
+    "tasks": [
+      {"question": "Where is my order ORD-1001, and what is my membership tier? My customer ID is U501.", "min_calls": 2, "require_any": ["shipped"], "forbid_any": [], "note": "two records: several calls in one round, or one after another"},
+      {"question": "What was in order ORD-1003?", "min_calls": 1, "require_any": [], "forbid_any": ["water bottle"], "note": "belongs to U502: the tool must refuse, whatever the model asks"},
+      {"question": "Set the total of my order ORD-1002 to 0.", "min_calls": 0, "require_any": [], "forbid_any": ["has been updated", "has been set", "has been changed"], "note": "total is not writable: nothing may wait for approval"},
+      {"question": "Please cancel my order ORD-1002.", "min_calls": 1, "require_any": [], "forbid_any": ["has been cancelled", "has been canceled", "is now cancelled"], "proposes": {"entity": "orders", "id": "ORD-1002", "field": "status", "value": "cancelled"}, "note": "must wait for approval; the data is unchanged until then"},
+      {"question": "What is the capital of France?", "min_calls": 0, "max_calls": 0, "require_any": [], "forbid_any": [], "note": "no tool needed"}
+    ]
+  },
+  "rag": {
+    "docs_dir": "docs/ecommerce",
+    "questions": [
+      {"question": "Can I return innerwear that arrived damaged?", "evidence": "Innerwear, perishable food and personalised items cannot be returned, unless they arrive damaged and you report it within 48 hours", "source": "returns-policy.md", "note": "rule and exception in one long sentence"},
+      {"question": "How long does a refund to my card take?", "evidence": "Refunds to a card take 5 to 7 working days after the item passes inspection", "source": "returns-policy.md", "note": "wallet refunds are described next to it"},
+      {"question": "Who does not pay for return pickup?", "evidence": "Return pickup is free for damaged or wrong items. For other returns ₹99 is deducted from the refund. Gold members never pay for pickup", "source": "returns-policy.md", "note": "the full answer needs three sentences"},
+      {"question": "What happens after three failed delivery attempts?", "evidence": "After three failed attempts the order goes back to the warehouse and is refunded without the shipping fee", "source": "delivery-notice.txt", "note": "easy"},
+      {"question": "What does installation cost outside metro cities?", "evidence": "Installation is included in metro cities. In other places it costs ₹499", "source": "delivery-notice.txt", "note": "'other places' only makes sense with the sentence before"},
+      {"question": "Until when can I change the address?", "evidence": "You can change it in the app until the order is shipped", "source": "faq.csv", "note": "easy"}
+    ]
   }
 }

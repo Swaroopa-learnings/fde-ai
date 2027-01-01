@@ -1,0 +1,5 @@
+python-dotenv
+requests         # weather and train APIs
+langchain        # @tool, init_chat_model, create_agent
+langgraph        # agents run on it; InMemorySaver for the "not in class" approval example
+langchain-groq

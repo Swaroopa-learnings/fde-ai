@@ -27,5 +27,6 @@
 - [A07 — Safe Domain Tool Server](../../assignments/A07-domain-tool-server/README.md): FastMCP server over domain data, stdio client, allow-lists, confirmation for writes, injection in tool results
 
 ## Related topics
+- [06 — Tool Calling](../06-tool-calling/README.md) — how the model asks for a tool; taught just before MCP
 - [02 — LangChain](../02-langchain/README.md) — `init_chat_model`, Runnables
 - [03 — Prompting](../03-prompting/README.md) — docstrings and tool descriptions are prompts too; structured output uses the same tool-calling mechanism

@@ -28,6 +28,7 @@
 - [A04 — Guarded Support Chat](../../assignments/A04-guarded-support-chat/README.md): the simpler version, a message window kept in a dict
 
 ## Related topics
+- [07 — RAG](../07-rag/README.md) — same idea with shared documents instead of the user's history
 - [01 — LLM Calling](../01-llm-calling/README.md) — tokens and the context window, which is why history can't grow forever
 - [03 — Prompting](../03-prompting/README.md) — message roles, `MessagesPlaceholder` for chat history
 - [04 — MCP](../04-mcp/README.md) — `create_agent`, the agent that gets memory here

@@ -1,0 +1,22 @@
+What is a Document Loader?
+A Document Loader is a component that reads data from a file or external source and converts it into LangChain's standard Document format.
+
+A LangChain Document contains two important attributes:
+
+1. page_content – Actual text extracted from the document.
+2. metadata – Additional information such as filename, page number, source, etc.
+
+
+Note: Remember: In LangChain, page_content is the standard attribute for storing document text.
+
+| Document Loader     | Purpose |
+
+| PyPDFLoader         | Load PDF files |
+| TextLoader          | Load text files |
+| CSVLoader           | Load CSV files |
+| JSONLoader          | Load JSON files |
+| Docx2txtLoader      | Load Word documents |
+| WebBaseLoader       | Load website content |
+| DirectoryLoader     | Load multiple files from a directory |
+| DoclingLoader       | Load complex documents, tables and PDFs |
+| UnstructuredLoader  | Load multiple document formats |
